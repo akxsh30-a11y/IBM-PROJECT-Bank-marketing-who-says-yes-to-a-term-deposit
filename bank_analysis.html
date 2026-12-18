@@ -1,0 +1,2054 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Bank Marketing — Data Analysis Report</title>
+<script src="https://cdn.jsdelivr.net/npm/echarts@5/dist/echarts.min.js"></script>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: -apple-system, "Segoe UI", system-ui, sans-serif; font-size: 14px; line-height: 1.6; background: #f7f8fa; color: #1f2328; }
+
+  /* ── Three-column shell ── */
+  .shell        { display: flex; align-items: flex-start; gap: 0; min-height: 100vh; }
+  .main-col     { flex: 1; min-width: 0; padding: 32px 28px 48px 28px; }
+  .page         { max-width: 1060px; }
+
+  /* ── Left Nav Panel ── */
+  .leftnav {
+    width: 210px; flex-shrink: 0;
+    background: #fff;
+    border-right: 1px solid #e5e7eb;
+    min-height: 100vh;
+    padding: 28px 0 32px;
+    position: sticky; top: 0;
+    overflow-y: auto; max-height: 100vh;
+  }
+  .ln-logo {
+    padding: 0 18px 20px;
+    border-bottom: 1px solid #f0f4f8;
+    margin-bottom: 16px;
+  }
+  .ln-logo-mark {
+    width: 36px; height: 36px; border-radius: 8px;
+    background: #1f2328; color: #fff;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 14px; font-weight: 800; margin-bottom: 8px;
+    letter-spacing: -0.5px;
+  }
+  .ln-logo-title { font-size: 12px; font-weight: 700; color: #1f2328; line-height: 1.4; }
+  .ln-logo-sub   { font-size: 10px; color: #94a3b8; }
+
+  .ln-label {
+    padding: 0 18px 6px;
+    font-size: 9.5px; font-weight: 700; text-transform: uppercase;
+    letter-spacing: .09em; color: #94a3b8;
+  }
+  .ln-item {
+    display: flex; align-items: center; gap: 10px;
+    padding: 8px 18px; cursor: pointer;
+    text-decoration: none; color: #57606a;
+    font-size: 12.5px; font-weight: 500;
+    border-left: 3px solid transparent;
+    transition: background .15s, color .15s;
+    position: relative;
+  }
+  .ln-item:hover { background: #f7f8fa; color: #1f2328; }
+  .ln-item.active {
+    background: #eff6ff; color: #2563eb;
+    border-left-color: #2563eb; font-weight: 700;
+  }
+  .ln-icon {
+    width: 20px; height: 20px; border-radius: 5px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 11px; flex-shrink: 0;
+    background: #f1f5f9;
+  }
+  .ln-item.active .ln-icon { background: #dbeafe; }
+
+  .ln-divider { border: none; border-top: 1px solid #f0f4f8; margin: 10px 0; }
+
+  .ln-progress {
+    padding: 14px 18px 0;
+    margin-top: 4px;
+  }
+  .ln-progress-label { font-size: 9.5px; font-weight: 700; text-transform: uppercase; letter-spacing: .07em; color: #94a3b8; margin-bottom: 8px; }
+  .ln-prog-item { display: flex; align-items: center; gap: 8px; margin-bottom: 7px; }
+  .ln-prog-dot  { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+  .ln-prog-dot.done { background: #22c55e; }
+  .ln-prog-dot.pend { background: #e5e7eb; }
+  .ln-prog-text { font-size: 11px; color: #57606a; }
+
+  /* ── Right Sidebar ── */
+  .sidebar {
+    width: 260px; flex-shrink: 0;
+    background: #fff;
+    border-left: 1px solid #e5e7eb;
+    min-height: 100vh;
+    padding: 28px 20px 32px;
+    position: sticky; top: 0;
+    overflow-y: auto; max-height: 100vh;
+  }
+  .sb-avatar {
+    width: 64px; height: 64px; border-radius: 50%;
+    background: #1f2328; color: #fff;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 24px; font-weight: 700; margin: 0 auto 14px;
+    letter-spacing: -1px;
+  }
+  .sb-name { font-size: 15px; font-weight: 700; color: #1f2328; text-align: center; margin-bottom: 2px; }
+  .sb-role { font-size: 11px; color: #57606a; text-align: center; margin-bottom: 20px; text-transform: uppercase; letter-spacing: .06em; }
+
+  .sb-divider { border: none; border-top: 1px solid #e5e7eb; margin: 16px 0; }
+
+  .sb-section-label {
+    font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: .08em;
+    color: #94a3b8; margin-bottom: 10px;
+  }
+  .sb-row { display: flex; flex-direction: column; gap: 2px; margin-bottom: 12px; }
+  .sb-row .sb-key { font-size: 10px; text-transform: uppercase; letter-spacing: .05em; color: #94a3b8; font-weight: 700; }
+  .sb-row .sb-val { font-size: 12.5px; color: #1f2328; font-weight: 600; line-height: 1.4; }
+
+  .sb-project-title {
+    font-size: 13px; font-weight: 700; color: #1d4ed8; line-height: 1.5;
+    background: #eff6ff; border-radius: 6px; padding: 10px 12px; margin-bottom: 14px;
+    border-left: 3px solid #2563eb;
+  }
+  .sb-desc { font-size: 12px; color: #57606a; line-height: 1.6; margin-bottom: 10px; }
+  .sb-link-row { display: flex; flex-direction: column; gap: 3px; margin-bottom: 14px; }
+  .sb-link-row .sb-key { font-size: 10px; text-transform: uppercase; letter-spacing: .05em; color: #94a3b8; font-weight: 700; }
+  .sb-link-row a { font-size: 11.5px; color: #2563eb; word-break: break-all; }
+  .sb-source-val { font-size: 12px; color: #1f2328; font-weight: 600; }
+
+  /* ── Header ── */
+  .report-header { background: #1f2328; color: #fff; border-radius: 10px; padding: 28px 32px 24px; margin-bottom: 32px; }
+  .report-header h1 { font-size: 22px; font-weight: 700; margin-bottom: 6px; }
+  .report-header p  { color: #adb5bd; font-size: 13px; }
+
+  /* ── Section ── */
+  .section { margin-bottom: 40px; }
+  .section-title { font-size: 15px; font-weight: 700; color: #1f2328; border-left: 4px solid #3b82d4; padding-left: 10px; margin-bottom: 20px; }
+
+  /* ── About Data ── */
+  .about-desc { font-size: 13.5px; color: #57606a; line-height: 1.75; margin-bottom: 22px; max-width: 860px; }
+  .about-desc strong { color: #1f2328; }
+
+  .about-stats { display: flex; gap: 12px; flex-wrap: wrap; margin-bottom: 22px; }
+  .about-stat  { background: #fff; border: 1px solid #e5e7eb; border-radius: 8px; padding: 10px 18px; display: flex; flex-direction: column; gap: 2px; }
+  .about-stat .as-val  { font-size: 20px; font-weight: 700; color: #1f2328; }
+  .about-stat .as-lbl  { font-size: 11px; color: #57606a; text-transform: uppercase; letter-spacing: .05em; }
+
+  .col-legend { display: flex; align-items: center; gap: 24px; margin-bottom: 14px; flex-wrap: wrap; }
+  .legend-label { font-size: 12px; font-weight: 700; color: #1f2328; }
+  .legend-item  { display: flex; align-items: center; gap: 7px; font-size: 12.5px; color: #57606a; }
+  .legend-dot   { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; }
+  .dot-num  { background: #2563eb; }
+  .dot-cat  { background: #7c3aed; }
+  .dot-uniq { background: #d97706; }
+
+  /* Preview table */
+  .prev-wrap        { border: 1px solid #e5e7eb; border-radius: 10px; overflow: hidden; background: #fff; }
+  .prev-scroll-x    { overflow-x: auto; }
+  .prev-tbl         { border-collapse: collapse; min-width: 100%; font-size: 12.5px; }
+  .prev-tbl thead   { position: sticky; top: 0; z-index: 2; background: #f1f5f9; }
+  .prev-tbl th      { padding: 9px 13px; font-size: 10.5px; font-weight: 700; text-transform: uppercase;
+                      letter-spacing: .05em; white-space: nowrap; border-bottom: 2px solid #e2e8f0;
+                      border-right: 1px solid #e2e8f0; }
+  .prev-tbl th:last-child { border-right: none; }
+  .th-num  { color: #2563eb; background: #eff6ff; }
+  .th-cat  { color: #7c3aed; background: #f5f3ff; }
+  .th-uniq { color: #d97706; background: #fffbeb; }
+  .th-rn   { color: #94a3b8; background: #f8fafc; min-width: 36px; text-align: center; }
+  .th-dot  { display: inline-block; width: 7px; height: 7px; border-radius: 50%; margin-right: 5px; vertical-align: middle; margin-bottom: 1px; }
+  .th-num  .th-dot { background: #2563eb; }
+  .th-cat  .th-dot { background: #7c3aed; }
+  .th-uniq .th-dot { background: #d97706; }
+
+  /* 7 rows fixed, rest scrollable */
+  .prev-tbody-wrap  { max-height: calc(7 * 41px); overflow-y: auto; }
+  .prev-tbl td      { padding: 9px 13px; border-bottom: 1px solid #f0f4f8; border-right: 1px solid #f0f4f8; white-space: nowrap; vertical-align: middle; }
+  .prev-tbl td:last-child { border-right: none; }
+  .prev-tbl tbody tr:last-child td { border-bottom: none; }
+  .prev-tbl tbody tr:hover td { background: #f8fafc !important; }
+  .td-rn   { color: #cbd5e1; font-size: 11px; text-align: center; }
+  .td-num  { color: #1d4ed8; font-weight: 600; background: #f8fbff; }
+  .td-cat  { color: #5b21b6; background: #faf8ff; }
+  .td-uniq { font-weight: 700; background: #fffdf5; }
+  .chip-yes { background: #dcfce7; color: #15803d; padding: 2px 8px; border-radius: 999px; font-size: 11px; font-weight: 700; }
+  .chip-no  { background: #fee2e2; color: #b91c1c; padding: 2px 8px; border-radius: 999px; font-size: 11px; font-weight: 700; }
+  .prev-scroll-hint { font-size: 11px; color: #94a3b8; text-align: right; padding: 6px 12px 7px; border-top: 1px solid #f0f4f8; background: #fafbfc; }
+
+  /* Column dictionary */
+  .col-dict        { margin-top: 24px; }
+  .col-dict-title  { font-size: 11.5px; font-weight: 700; text-transform: uppercase; letter-spacing: .07em; color: #94a3b8; margin-bottom: 10px; }
+  .col-dict-grid   { display: grid; grid-template-columns: 1fr 1fr; border: 1px solid #e5e7eb; border-radius: 10px; overflow: hidden; background: #fff; }
+  .cdr             { display: flex; align-items: baseline; gap: 10px; padding: 9px 16px; border-bottom: 1px solid #f0f4f8; font-size: 12.5px; }
+  .col-dict-grid .cdr:nth-child(odd) { border-right: 1px solid #f0f4f8; }
+  .col-dict-grid .cdr:nth-last-child(1),
+  .col-dict-grid .cdr:nth-last-child(2) { border-bottom: none; }
+  .cdr-name       { font-weight: 700; white-space: nowrap; min-width: 76px; }
+  .cdr-name.cn-num  { color: #2563eb; }
+  .cdr-name.cn-cat  { color: #7c3aed; }
+  .cdr-name.cn-uniq { color: #d97706; }
+  .cdr-badge      { display: inline-block; font-size: 9.5px; font-weight: 700; padding: 1px 5px; border-radius: 3px; vertical-align: middle; margin-left: 3px; }
+  .cb-num  { background: #dbeafe; color: #2563eb; }
+  .cb-cat  { background: #ede9fe; color: #7c3aed; }
+  .cb-uniq { background: #fef9c3; color: #b45309; }
+  .cdr-def { color: #64748b; line-height: 1.5; font-size: 12px; }
+
+  /* ── Cleaning ── */
+  .clean-verdict { display: flex; align-items: flex-start; gap: 14px; background: #f0fdf4; border: 1px solid #bbf7d0; border-radius: 10px; padding: 14px 20px; margin-bottom: 24px; }
+  .clean-verdict .cv-icon { font-size: 22px; line-height: 1.4; }
+  .clean-verdict .cv-text { font-size: 13.5px; color: #166534; line-height: 1.5; }
+  .clean-verdict .cv-text strong { color: #14532d; }
+
+  .clean-kpis { display: grid; grid-template-columns: repeat(5, 1fr); gap: 12px; margin-bottom: 28px; }
+  .ck { background: #fff; border: 1px solid #e5e7eb; border-radius: 8px; padding: 14px 16px; }
+  .ck .ck-val { font-size: 22px; font-weight: 700; color: #1f2328; }
+  .ck .ck-lbl { font-size: 11px; color: #57606a; text-transform: uppercase; letter-spacing: .05em; margin-top: 2px; }
+  .ck.ok  .ck-val { color: #15803d; }
+  .ck.warn .ck-val { color: #b45309; }
+  .ck.info .ck-val { color: #2563eb; }
+
+  .check-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 24px; }
+  .check-card { background: #fff; border: 1px solid #e5e7eb; border-radius: 10px; overflow: hidden; }
+  .check-card-hdr { display: flex; align-items: center; gap: 10px; padding: 12px 16px; border-bottom: 1px solid #f0f4f8; }
+  .cc-badge { font-size: 10.5px; font-weight: 700; padding: 2px 8px; border-radius: 999px; }
+  .cc-badge.pass  { background: #dcfce7; color: #15803d; }
+  .cc-badge.note  { background: #fef9c3; color: #92400e; }
+  .cc-badge.info  { background: #dbeafe; color: #1d4ed8; }
+  .check-card-hdr .cc-title { font-size: 13px; font-weight: 700; color: #1f2328; }
+  .check-card-body { padding: 14px 16px; }
+  .check-card-body p { font-size: 12.5px; color: #57606a; line-height: 1.65; margin-bottom: 8px; }
+  .check-card-body p:last-child { margin-bottom: 0; }
+  .ba-row { display: flex; align-items: center; gap: 10px; margin: 10px 0 6px; flex-wrap: wrap; }
+  .ba-label { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .05em; color: #94a3b8; min-width: 48px; }
+  .ba-val { font-size: 12px; padding: 3px 10px; border-radius: 6px; font-weight: 600; }
+  .ba-before { background: #fef2f2; color: #b91c1c; }
+  .ba-after  { background: #f0fdf4; color: #15803d; }
+  .ba-arrow  { color: #94a3b8; font-size: 14px; }
+  .ba-unchanged { background: #f0f9ff; color: #0369a1; }
+  .unk-table { width: 100%; border-collapse: collapse; font-size: 12.5px; margin-top: 8px; }
+  .unk-table th { text-align: left; padding: 6px 10px; font-size: 10.5px; text-transform: uppercase; letter-spacing: .04em; color: #94a3b8; border-bottom: 1px solid #f0f4f8; font-weight: 700; }
+  .unk-table td { padding: 7px 10px; border-bottom: 1px solid #f8fafc; color: #1f2328; vertical-align: middle; }
+  .unk-table tr:last-child td { border-bottom: none; }
+  .unk-pct-bar { display: flex; align-items: center; gap: 8px; }
+  .unk-bg { background: #f1f5f9; border-radius: 4px; height: 7px; width: 100px; flex-shrink: 0; }
+  .unk-fill { height: 7px; border-radius: 4px; background: #f59e0b; }
+  .out-table { width: 100%; border-collapse: collapse; font-size: 12.5px; margin-top: 8px; }
+  .out-table th { text-align: left; padding: 6px 10px; font-size: 10.5px; text-transform: uppercase; letter-spacing: .04em; color: #94a3b8; border-bottom: 1px solid #f0f4f8; font-weight: 700; }
+  .out-table td { padding: 7px 10px; border-bottom: 1px solid #f8fafc; color: #1f2328; }
+  .out-table tr:last-child td { border-bottom: none; }
+  .status-tbl-wrap { background: #fff; border: 1px solid #e5e7eb; border-radius: 10px; overflow: hidden; }
+  .status-tbl { width: 100%; border-collapse: collapse; font-size: 13px; }
+  .status-tbl thead { background: #f8fafc; }
+  .status-tbl th { padding: 10px 16px; font-size: 10.5px; font-weight: 700; text-transform: uppercase; letter-spacing: .05em; color: #94a3b8; border-bottom: 1px solid #e5e7eb; text-align: left; }
+  .status-tbl td { padding: 10px 16px; border-bottom: 1px solid #f0f4f8; vertical-align: middle; }
+  .status-tbl tr:last-child td { border-bottom: none; }
+  .st-name { font-weight: 600; color: #1f2328; }
+  .st-result { font-size: 12px; color: #57606a; }
+  .badge-pass { background: #dcfce7; color: #15803d; padding: 2px 8px; border-radius: 999px; font-size: 11px; font-weight: 700; }
+  .badge-note { background: #fef9c3; color: #92400e; padding: 2px 8px; border-radius: 999px; font-size: 11px; font-weight: 700; }
+  .badge-kept { background: #dbeafe; color: #1d4ed8; padding: 2px 8px; border-radius: 999px; font-size: 11px; font-weight: 700; }
+
+  /* ── Distribution ── */
+  .dist-intro { font-size: 13.5px; color: #57606a; line-height: 1.75; margin-bottom: 22px; max-width: 860px; }
+  .dist-sub { font-size: 12.5px; font-weight: 700; text-transform: uppercase; letter-spacing: .07em;
+              color: #94a3b8; margin: 28px 0 14px; display: flex; align-items: center; gap: 10px; }
+  .dist-sub::after { content:''; flex:1; height:1px; background:#e5e7eb; }
+  .dist-row  { display: grid; grid-template-columns: 1fr 340px; gap: 16px; margin-bottom: 20px; }
+  .dist-card { background: #fff; border: 1px solid #e5e7eb; border-radius: 10px; overflow: hidden; }
+  .dist-card-hdr { padding: 10px 16px; border-bottom: 1px solid #f0f4f8; display: flex; align-items: baseline; gap: 10px; }
+  .dist-card-hdr .dc-name { font-size: 13px; font-weight: 700; color: #1f2328; }
+  .dist-card-hdr .dc-type { font-size: 10.5px; font-weight: 700; padding: 1px 7px; border-radius: 4px; }
+  .dc-type-num { background: #dbeafe; color: #2563eb; }
+  .dc-type-cat { background: #ede9fe; color: #7c3aed; }
+  .dist-card-hdr .dc-desc { font-size: 11.5px; color: #94a3b8; margin-left: auto; max-width: 280px; text-align: right; }
+  .dist-chart-h260 { width: 100%; height: 220px; }
+  .dist-chart-box  { width: 100%; height: 220px; }
+  .dist-stats { display: flex; border-top: 1px solid #f0f4f8; }
+  .ds { flex: 1; padding: 8px 10px; text-align: center; border-right: 1px solid #f0f4f8; }
+  .ds:last-child { border-right: none; }
+  .ds .ds-v { font-size: 13px; font-weight: 700; color: #1f2328; }
+  .ds .ds-l { font-size: 10px; text-transform: uppercase; letter-spacing: .04em; color: #94a3b8; }
+  .cat-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .cat-card  { background: #fff; border: 1px solid #e5e7eb; border-radius: 10px; overflow: hidden; }
+  .cat-card-hdr { padding: 10px 16px; border-bottom: 1px solid #f0f4f8; display: flex; align-items: baseline; gap: 10px; }
+  .cat-card-hdr .cc-name { font-size: 13px; font-weight: 700; color: #1f2328; }
+  .cat-chart-h220 { width: 100%; height: 220px; }
+  .cat-chart-h240 { width: 100%; height: 240px; }
+
+  /* ── Correlation ── */
+  .corr-intro { font-size: 13.5px; color: #57606a; line-height: 1.75; margin-bottom: 22px; max-width: 860px; }
+  .corr-legend { display: flex; gap: 20px; flex-wrap: wrap; margin-bottom: 20px; align-items: center; }
+  .corr-legend-label { font-size: 12px; font-weight: 700; color: #1f2328; }
+  .cl-item { display: flex; align-items: center; gap: 7px; font-size: 12px; color: #57606a; }
+  .cl-swatch { width: 32px; height: 10px; border-radius: 3px; }
+  .heatmap-wrap { background: #fff; border: 1px solid #e5e7eb; border-radius: 10px; padding: 16px; margin-bottom: 20px; }
+  .heatmap-chart { width: 100%; height: 380px; }
+  .corr-top-grid { display: grid; grid-template-columns: repeat(4,1fr); gap: 14px; margin-bottom: 24px; }
+  .corr-top-card { background: #fff; border: 1px solid #e5e7eb; border-radius: 10px; padding: 14px 16px; }
+  .ctc-cols { font-size: 12px; font-weight: 700; color: #1f2328; margin-bottom: 4px; }
+  .ctc-cols code { background: #f1f5f9; padding: 1px 5px; border-radius: 3px; font-size: 11px; }
+  .ctc-r   { font-size: 22px; font-weight: 700; margin-bottom: 2px; }
+  .ctc-r.pos  { color: #2563eb; }
+  .ctc-r.neg  { color: #dc2626; }
+  .ctc-desc { font-size: 11px; color: #64748b; line-height: 1.5; }
+  .pb-tbl-wrap { background: #fff; border: 1px solid #e5e7eb; border-radius: 10px; overflow: hidden; margin-bottom: 24px; }
+  .pb-tbl { width: 100%; border-collapse: collapse; font-size: 13px; }
+  .pb-tbl thead { background: #f8fafc; }
+  .pb-tbl th { padding: 9px 14px; font-size: 10.5px; font-weight: 700; text-transform: uppercase; letter-spacing: .05em; color: #94a3b8; border-bottom: 1px solid #e5e7eb; text-align: left; }
+  .pb-tbl td { padding: 9px 14px; border-bottom: 1px solid #f0f4f8; vertical-align: middle; }
+  .pb-tbl tr:last-child td { border-bottom: none; }
+  .pb-bar-wrap { display: flex; align-items: center; gap: 8px; }
+  .pb-bar-bg  { width: 120px; height: 8px; background: #f1f5f9; border-radius: 4px; flex-shrink: 0; position: relative; }
+  .pb-bar-fill { height: 8px; border-radius: 4px; position: absolute; top: 0; }
+  .pb-bar-pos  { background: #2563eb; left: 60px; }
+  .pb-bar-neg  { background: #dc2626; right: 60px; }
+  .pb-sig { font-size: 10.5px; padding: 1px 7px; border-radius: 999px; font-weight: 700; }
+  .pb-sig.strong   { background: #dcfce7; color: #15803d; }
+  .pb-sig.moderate { background: #fef9c3; color: #92400e; }
+  .pb-sig.weak     { background: #f1f5f9; color: #64748b; }
+  .cramers-wrap { background: #fff; border: 1px solid #e5e7eb; border-radius: 10px; padding: 16px; margin-bottom: 24px; }
+  .cramers-chart { width: 100%; height: 300px; }
+  .corr-feat-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .corr-feat-card { background: #fff; border: 1px solid #e5e7eb; border-radius: 10px; overflow: hidden; }
+  .corr-feat-hdr  { padding: 10px 16px; border-bottom: 1px solid #f0f4f8; display: flex; align-items: baseline; gap: 10px; }
+  .corr-feat-hdr .cf-name { font-size: 13px; font-weight: 700; color: #1f2328; }
+  .corr-feat-hdr .cf-v    { font-size: 11px; color: #94a3b8; margin-left: auto; }
+  .corr-feat-chart { width: 100%; height: 220px; }
+  .corr-feat-chart.tall { height: 300px; }
+
+  /* ── KPI Section ── */
+  .kpi-intro { font-size: 13.5px; color: #57606a; line-height: 1.75; margin-bottom: 22px; max-width: 860px; }
+  .kpi-top-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-bottom: 28px; }
+  .kpi-card {
+    background: #fff; border: 1px solid #e5e7eb; border-radius: 10px;
+    padding: 18px 20px; display: flex; flex-direction: column; gap: 4px;
+    position: relative; overflow: hidden;
+  }
+  .kpi-card::before {
+    content: ''; position: absolute; top: 0; left: 0; right: 0; height: 3px;
+    background: var(--kpi-accent, #3b82d4);
+  }
+  .kpi-val { font-size: 28px; font-weight: 800; color: #1f2328; line-height: 1.1; }
+  .kpi-lbl { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; color: #57606a; margin-top: 2px; }
+  .kpi-sub { font-size: 11px; color: #94a3b8; margin-top: 3px; line-height: 1.4; }
+  .kpi-trend { font-size: 11px; font-weight: 700; display: inline-flex; align-items: center; gap: 3px; padding: 2px 8px; border-radius: 999px; margin-top: 6px; width: fit-content; }
+  .kpi-trend.up   { background: #dcfce7; color: #15803d; }
+  .kpi-trend.down { background: #fee2e2; color: #b91c1c; }
+  .kpi-trend.neu  { background: #f1f5f9; color: #57606a; }
+  .kpi-charts-row   { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 24px; }
+  .kpi-charts-row-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 16px; margin-bottom: 24px; }
+  .kpi-chart-card { background: #fff; border: 1px solid #e5e7eb; border-radius: 10px; overflow: hidden; }
+  .kpi-chart-hdr  { padding: 11px 16px; border-bottom: 1px solid #f0f4f8; display: flex; align-items: baseline; gap: 8px; }
+  .kpi-chart-hdr .kch-title { font-size: 13px; font-weight: 700; color: #1f2328; }
+  .kpi-chart-hdr .kch-sub   { font-size: 11px; color: #94a3b8; margin-left: auto; }
+  .kpi-chart-h200 { width: 100%; height: 200px; }
+  .kpi-chart-h240 { width: 100%; height: 240px; }
+  .kpi-insight-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-bottom: 24px; }
+  .kpi-insight {
+    background: #fff; border: 1px solid #e5e7eb; border-radius: 10px;
+    padding: 14px 18px; display: flex; align-items: flex-start; gap: 12px;
+  }
+  .kpi-insight-icon { font-size: 20px; line-height: 1.4; flex-shrink: 0; }
+  .kpi-insight-body .ki-title { font-size: 12.5px; font-weight: 700; color: #1f2328; margin-bottom: 3px; }
+  .kpi-insight-body .ki-text  { font-size: 12px; color: #57606a; line-height: 1.6; }
+
+  /* ── AI Assist ── */
+  .ai-intro { font-size: 13.5px; color: #57606a; line-height: 1.75; margin-bottom: 22px; max-width: 860px; }
+  .ai-key-row {
+    display: flex; align-items: center; gap: 10px; margin-bottom: 20px;
+    background: #fff; border: 1px solid #e5e7eb; border-radius: 10px; padding: 14px 18px;
+  }
+  .ai-key-row label { font-size: 11.5px; font-weight: 700; color: #1f2328; white-space: nowrap; flex-shrink: 0; }
+  .ai-key-input {
+    flex: 1; border: 1px solid #e5e7eb; border-radius: 7px; padding: 7px 12px;
+    font-size: 13px; font-family: 'Courier New', monospace; color: #1f2328;
+    background: #f7f8fa; outline: none; min-width: 0;
+  }
+  .ai-key-input:focus { border-color: #3b82d4; background: #fff; }
+  .ai-key-btn {
+    padding: 7px 16px; border-radius: 7px; border: none; cursor: pointer;
+    font-size: 12px; font-weight: 700; white-space: nowrap; flex-shrink: 0;
+  }
+  .ai-key-save { background: #1f2328; color: #fff; }
+  .ai-key-save:hover { background: #374151; }
+  .ai-key-clear { background: #fee2e2; color: #b91c1c; }
+  .ai-key-clear:hover { background: #fecaca; }
+  .ai-key-status { font-size: 11px; font-weight: 700; padding: 4px 10px; border-radius: 999px; white-space: nowrap; flex-shrink: 0; }
+  .ai-key-status.set   { background: #dcfce7; color: #15803d; }
+  .ai-key-status.unset { background: #fef9c3; color: #92400e; }
+
+  .ai-chat-wrap {
+    background: #fff; border: 1px solid #e5e7eb; border-radius: 10px; overflow: hidden;
+    display: flex; flex-direction: column;
+  }
+  .ai-chat-hdr {
+    display: flex; align-items: center; gap: 10px;
+    padding: 12px 18px; border-bottom: 1px solid #f0f4f8;
+    background: #f7f8fa;
+  }
+  .ai-chat-hdr-dot { width: 8px; height: 8px; border-radius: 50%; background: #22c55e; flex-shrink: 0; }
+  .ai-chat-hdr-title { font-size: 13px; font-weight: 700; color: #1f2328; }
+  .ai-chat-hdr-model { font-size: 10.5px; color: #94a3b8; margin-left: auto; }
+
+  .ai-messages {
+    min-height: 320px; max-height: 480px; overflow-y: auto;
+    padding: 18px; display: flex; flex-direction: column; gap: 14px;
+    background: #fafbfc;
+  }
+  .ai-msg { display: flex; gap: 10px; align-items: flex-start; }
+  .ai-msg.user { flex-direction: row-reverse; }
+  .ai-avatar {
+    width: 28px; height: 28px; border-radius: 50%; flex-shrink: 0;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 11px; font-weight: 700;
+  }
+  .ai-avatar.bot  { background: #1f2328; color: #fff; }
+  .ai-avatar.user { background: #3b82d4; color: #fff; }
+  .ai-bubble {
+    max-width: 76%; padding: 10px 14px; border-radius: 10px;
+    font-size: 13px; line-height: 1.65; color: #1f2328;
+  }
+  .ai-msg.user  .ai-bubble { background: #eff6ff; border-bottom-right-radius: 2px; }
+  .ai-msg.bot   .ai-bubble { background: #fff; border: 1px solid #e5e7eb; border-bottom-left-radius: 2px; }
+  .ai-bubble p  { margin: 0 0 6px; }
+  .ai-bubble p:last-child { margin-bottom: 0; }
+  .ai-bubble strong { color: #1f2328; }
+  .ai-bubble code {
+    background: #f1f5f9; padding: 1px 5px; border-radius: 3px;
+    font-family: 'Courier New', monospace; font-size: 11.5px; color: #1d4ed8;
+  }
+  .ai-typing { display: flex; gap: 4px; align-items: center; padding: 4px 0; }
+  .ai-typing span {
+    width: 6px; height: 6px; border-radius: 50%; background: #94a3b8;
+    animation: ai-blink 1.2s infinite;
+  }
+  .ai-typing span:nth-child(2) { animation-delay: .2s; }
+  .ai-typing span:nth-child(3) { animation-delay: .4s; }
+  @keyframes ai-blink { 0%,80%,100%{opacity:.2} 40%{opacity:1} }
+
+  .ai-input-row {
+    display: flex; gap: 8px; padding: 12px 14px;
+    border-top: 1px solid #f0f4f8; background: #fff;
+  }
+  .ai-input {
+    flex: 1; border: 1px solid #e5e7eb; border-radius: 8px;
+    padding: 9px 13px; font-size: 13px; font-family: inherit; color: #1f2328;
+    background: #f7f8fa; outline: none; resize: none; min-height: 40px; max-height: 100px;
+    line-height: 1.5; overflow-y: auto;
+  }
+  .ai-input:focus { border-color: #3b82d4; background: #fff; }
+  .ai-send-btn {
+    padding: 9px 20px; background: #1f2328; color: #fff;
+    border: none; border-radius: 8px; cursor: pointer;
+    font-size: 13px; font-weight: 700; flex-shrink: 0; align-self: flex-end;
+  }
+  .ai-send-btn:hover:not(:disabled) { background: #374151; }
+  .ai-send-btn:disabled { opacity: .45; cursor: not-allowed; }
+  .ai-disclaimer {
+    padding: 8px 18px 10px; font-size: 10.5px; color: #94a3b8;
+    border-top: 1px solid #f7f8fa; background: #fff; text-align: center;
+  }
+  .ai-suggestion-row { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 16px; }
+  .ai-suggestion {
+    padding: 6px 12px; background: #fff; border: 1px solid #e5e7eb;
+    border-radius: 999px; font-size: 11.5px; color: #374151; cursor: pointer;
+    font-weight: 500;
+  }
+  .ai-suggestion:hover { background: #eff6ff; border-color: #93c5fd; color: #1d4ed8; }
+  .ai-error { background: #fef2f2; border: 1px solid #fecaca; border-radius: 8px; padding: 10px 14px; font-size: 12.5px; color: #b91c1c; margin-bottom: 10px; }
+
+  /* ── Footer ── */
+  .footer { margin-top: 48px; border-top: 1px solid #e5e7eb; padding-top: 16px; text-align: center; font-size: 12px; color: #57606a; }
+</style>
+</head>
+<body>
+<div class="shell">
+
+  <!-- ════════════════════ LEFT NAV ════════════════════ -->
+  <nav class="leftnav" id="leftNav">
+
+    <div class="ln-logo">
+      <div class="ln-logo-mark">BM</div>
+      <div class="ln-logo-title">Bank Marketing<br>Analysis</div>
+      <div class="ln-logo-sub">bank.csv · 11,162 rows</div>
+    </div>
+
+    <div class="ln-label">Sections</div>
+
+    <a class="ln-item active" href="#sec0" onclick="setActive(this)">
+      <span class="ln-icon">📋</span>About the Data
+    </a>
+    <a class="ln-item" href="#sec1" onclick="setActive(this)">
+      <span class="ln-icon">🧹</span>Data Cleaning
+    </a>
+    <a class="ln-item" href="#sec2" onclick="setActive(this)">
+      <span class="ln-icon">📊</span>Distribution
+    </a>
+    <a class="ln-item" href="#sec3" onclick="setActive(this)">
+      <span class="ln-icon">🔗</span>Correlation
+    </a>
+    <a class="ln-item" href="#sec4" onclick="setActive(this)">
+      <span class="ln-icon">📈</span>KPIs
+    </a>
+    <a class="ln-item" href="#sec5" onclick="setActive(this)">
+      <span class="ln-icon">🤖</span>AI Assist
+    </a>
+
+    <hr class="ln-divider">
+
+    <div class="ln-progress">
+      <div class="ln-progress-label">Analysis Steps</div>
+      <div class="ln-prog-item"><span class="ln-prog-dot done"></span><span class="ln-prog-text">Data loaded</span></div>
+      <div class="ln-prog-item"><span class="ln-prog-dot done"></span><span class="ln-prog-text">Null check</span></div>
+      <div class="ln-prog-item"><span class="ln-prog-dot done"></span><span class="ln-prog-text">Duplicate check</span></div>
+      <div class="ln-prog-item"><span class="ln-prog-dot done"></span><span class="ln-prog-text">Dtype validation</span></div>
+      <div class="ln-prog-item"><span class="ln-prog-dot done"></span><span class="ln-prog-text">Outlier review</span></div>
+      <div class="ln-prog-item"><span class="ln-prog-dot done"></span><span class="ln-prog-text">Distributions</span></div>
+      <div class="ln-prog-item"><span class="ln-prog-dot done"></span><span class="ln-prog-text">Correlations</span></div>
+      <div class="ln-prog-item"><span class="ln-prog-dot done"></span><span class="ln-prog-text">KPI summary</span></div>
+      <div class="ln-prog-item"><span class="ln-prog-dot done"></span><span class="ln-prog-text">AI Assist ready</span></div>
+    </div>
+
+  </nav>
+
+  <!-- ════════════════════ MAIN CONTENT ════════════════════ -->
+  <div class="main-col">
+  <div class="page">
+
+  <!-- HEADER -->
+  <div class="report-header">
+    <h1>Bank Marketing Campaign — Data Analysis Report</h1>
+    <p>Dataset: bank.csv &nbsp;|&nbsp; 11,162 customer records &nbsp;|&nbsp; 17 variables &nbsp;|&nbsp; Analysed with Python + pandas + scipy</p>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════════════
+       SECTION 0 — ABOUT THE DATA
+  ════════════════════════════════════════════════════════ -->
+  <div class="section" id="sec0">
+   <div class="section-title">0. About the Data</div>
+
+    <div class="about-stats">
+      <div class="about-stat"><span class="as-val">11,162</span><span class="as-lbl">Total Records</span></div>
+      <div class="about-stat"><span class="as-val">17</span><span class="as-lbl">Columns</span></div>
+      <div class="about-stat"><span class="as-val">7</span><span class="as-lbl">Numerical</span></div>
+      <div class="about-stat"><span class="as-val">9</span><span class="as-lbl">Categorical</span></div>
+      <div class="about-stat"><span class="as-val">1</span><span class="as-lbl">Target Variable</span></div>
+      <div class="about-stat"><span class="as-val" style="color:#22863a">0</span><span class="as-lbl">Missing Values</span></div>
+    </div>
+
+    <p class="about-desc">
+      This dataset comes from a <strong>Portuguese bank's direct telephone marketing campaign</strong>.
+      The goal is to predict whether a client will subscribe to a <strong>term deposit</strong> — the target column is <em>deposit</em> (yes / no).
+      It contains <strong>11,162 customer records</strong> with demographics, financial history, and campaign contact details.
+      The data was read, inspected, and analysed entirely using <strong>Python (pandas, numpy, scipy)</strong>.
+      Charts are rendered in the browser using ECharts.
+    </p>
+
+    <div class="col-legend">
+      <span class="legend-label">Column colour codes:</span>
+      <div class="legend-item"><span class="legend-dot dot-num"></span>Numerical — integer / decimal values</div>
+      <div class="legend-item"><span class="legend-dot dot-cat"></span>Categorical — text / group labels</div>
+      <div class="legend-item"><span class="legend-dot dot-uniq"></span>Target — the outcome variable to predict</div>
+    </div>
+
+    <!-- Data preview: thead fixed, tbody scrollable (7 rows visible) -->
+    <div class="prev-wrap">
+      <div class="prev-scroll-x">
+        <table class="prev-tbl">
+          <thead>
+            <tr>
+              <th class="th-rn">#</th>
+              <th class="th-num"><span class="th-dot"></span>age</th>
+              <th class="th-cat"><span class="th-dot"></span>job</th>
+              <th class="th-cat"><span class="th-dot"></span>marital</th>
+              <th class="th-cat"><span class="th-dot"></span>education</th>
+              <th class="th-cat"><span class="th-dot"></span>default</th>
+              <th class="th-num"><span class="th-dot"></span>balance</th>
+              <th class="th-cat"><span class="th-dot"></span>housing</th>
+              <th class="th-cat"><span class="th-dot"></span>loan</th>
+              <th class="th-cat"><span class="th-dot"></span>contact</th>
+              <th class="th-num"><span class="th-dot"></span>day</th>
+              <th class="th-cat"><span class="th-dot"></span>month</th>
+              <th class="th-num"><span class="th-dot"></span>duration</th>
+              <th class="th-num"><span class="th-dot"></span>campaign</th>
+              <th class="th-num"><span class="th-dot"></span>pdays</th>
+              <th class="th-num"><span class="th-dot"></span>previous</th>
+              <th class="th-cat"><span class="th-dot"></span>poutcome</th>
+              <th class="th-uniq"><span class="th-dot"></span>deposit</th>
+            </tr>
+          </thead>
+        </table>
+        <div class="prev-tbody-wrap">
+          <table class="prev-tbl"><tbody id="previewBody"></tbody></table>
+        </div>
+      </div>
+      <div class="prev-scroll-hint">Showing all 11,162 rows — first 7 visible, scroll down to see more ↓</div>
+    </div>
+
+    <!-- Column dictionary -->
+    <div class="col-dict">
+      <div class="col-dict-title">Column Descriptions</div>
+      <div class="col-dict-grid">
+        <div class="cdr"><span class="cdr-name cn-num">age<span class="cdr-badge cb-num">NUM</span></span><span class="cdr-def">Age of the bank client in years (18–95).</span></div>
+        <div class="cdr"><span class="cdr-name cn-cat">job<span class="cdr-badge cb-cat">CAT</span></span><span class="cdr-def">Type of employment — admin., technician, management, retired, etc. (12 categories).</span></div>
+        <div class="cdr"><span class="cdr-name cn-cat">marital<span class="cdr-badge cb-cat">CAT</span></span><span class="cdr-def">Marital status — married, single, or divorced.</span></div>
+        <div class="cdr"><span class="cdr-name cn-cat">education<span class="cdr-badge cb-cat">CAT</span></span><span class="cdr-def">Highest education level — primary, secondary, tertiary, or unknown.</span></div>
+        <div class="cdr"><span class="cdr-name cn-cat">default<span class="cdr-badge cb-cat">CAT</span></span><span class="cdr-def">Has the client defaulted on credit? yes / no (98.5% are "no").</span></div>
+        <div class="cdr"><span class="cdr-name cn-num">balance<span class="cdr-badge cb-num">NUM</span></span><span class="cdr-def">Average yearly bank account balance in euros — can be negative (overdrawn).</span></div>
+        <div class="cdr"><span class="cdr-name cn-cat">housing<span class="cdr-badge cb-cat">CAT</span></span><span class="cdr-def">Does the client have a housing loan? yes / no.</span></div>
+        <div class="cdr"><span class="cdr-name cn-cat">loan<span class="cdr-badge cb-cat">CAT</span></span><span class="cdr-def">Does the client have a personal loan? yes / no.</span></div>
+        <div class="cdr"><span class="cdr-name cn-cat">contact<span class="cdr-badge cb-cat">CAT</span></span><span class="cdr-def">Communication channel — cellular, telephone, or unknown.</span></div>
+        <div class="cdr"><span class="cdr-name cn-num">day<span class="cdr-badge cb-num">NUM</span></span><span class="cdr-def">Day of month of last contact (1–31) — roughly uniform across the month.</span></div>
+        <div class="cdr"><span class="cdr-name cn-cat">month<span class="cdr-badge cb-cat">CAT</span></span><span class="cdr-def">Month of last contact — most activity concentrated in May, July, and August.</span></div>
+        <div class="cdr"><span class="cdr-name cn-num">duration<span class="cdr-badge cb-num">NUM</span></span><span class="cdr-def">Last call duration in seconds — the strongest predictor of subscription.</span></div>
+        <div class="cdr"><span class="cdr-name cn-num">campaign<span class="cdr-badge cb-num">NUM</span></span><span class="cdr-def">Number of contacts made to this client during this campaign (1–63).</span></div>
+        <div class="cdr"><span class="cdr-name cn-num">pdays<span class="cdr-badge cb-num">NUM</span></span><span class="cdr-def">Days since last contact in a prior campaign; −1 means never contacted before.</span></div>
+        <div class="cdr"><span class="cdr-name cn-num">previous<span class="cdr-badge cb-num">NUM</span></span><span class="cdr-def">Number of contacts before this campaign — 88.7% of clients have zero.</span></div>
+        <div class="cdr"><span class="cdr-name cn-cat">poutcome<span class="cdr-badge cb-cat">CAT</span></span><span class="cdr-def">Outcome of the previous campaign — success, failure, other, or unknown (74.6%).</span></div>
+        <div class="cdr"><span class="cdr-name cn-uniq">deposit<span class="cdr-badge cb-uniq">TARGET</span></span><span class="cdr-def">Did the client subscribe to a term deposit? The target variable — yes (47.4%) or no (52.6%).</span></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════════════
+       SECTION 1 — DATA CLEANING
+  ════════════════════════════════════════════════════════ -->
+  <div class="section" id="sec1">
+    <div class="section-title">1. Data Cleaning &amp; Quality Check</div>
+
+    <div class="clean-verdict">
+      <span class="cv-icon">✅</span>
+      <div class="cv-text">
+        <strong>Dataset is structurally clean — no corrective action was required.</strong><br>
+        Python's <code>df.isnull().sum()</code> returned zero nulls across all 17 columns. No duplicate rows were found.
+        All data types loaded correctly. Three items are <strong>noted but intentionally retained</strong>:
+        outliers in balance/duration/campaign (real customer variation), <code>"unknown"</code> category labels
+        (documented as a valid category in the source), and the <code>pdays = −1</code> sentinel value
+        (means "client was never contacted before").
+      </div>
+    </div>
+
+    <div class="clean-kpis">
+      <div class="ck ok"><div class="ck-val">0</div><div class="ck-lbl">Missing Values</div></div>
+      <div class="ck ok"><div class="ck-val">0</div><div class="ck-lbl">Duplicate Rows</div></div>
+      <div class="ck ok"><div class="ck-val">17/17</div><div class="ck-lbl">Correct Dtypes</div></div>
+      <div class="ck warn"><div class="ck-val">892</div><div class="ck-lbl">Outlier Rows (kept)</div></div>
+      <div class="ck info"><div class="ck-val">8,326</div><div class="ck-lbl">'Unknown' Labels (kept)</div></div>
+    </div>
+
+    <div class="check-grid">
+
+      <div class="check-card">
+        <div class="check-card-hdr"><span class="cc-badge pass">✔ PASS</span><span class="cc-title">Missing Values</span></div>
+        <div class="check-card-body">
+          <p>Python: <code>df.isnull().sum()</code> → <strong>0 nulls</strong> across all 17 columns × 11,162 rows. No imputation or row removal was needed.</p>
+          <div class="ba-row"><span class="ba-label">Before</span><span class="ba-val ba-before">0 nulls found</span><span class="ba-arrow">→</span><span class="ba-label">After</span><span class="ba-val ba-after">0 nulls — no change</span></div>
+        </div>
+      </div>
+
+      <div class="check-card">
+        <div class="check-card-hdr"><span class="cc-badge pass">✔ PASS</span><span class="cc-title">Duplicate Rows</span></div>
+        <div class="check-card-body">
+          <p>Python: <code>df.duplicated().sum()</code> → <strong>0 duplicates</strong>. Every record represents a unique customer-contact event.</p>
+          <div class="ba-row"><span class="ba-label">Before</span><span class="ba-val ba-before">0 duplicates</span><span class="ba-arrow">→</span><span class="ba-label">After</span><span class="ba-val ba-after">0 duplicates — no change</span></div>
+        </div>
+      </div>
+
+      <div class="check-card">
+        <div class="check-card-hdr"><span class="cc-badge pass">✔ PASS</span><span class="cc-title">Data Types</span></div>
+        <div class="check-card-body">
+          <p>All 17 columns loaded with correct dtypes. 7 numerical columns are <code>int64</code>; 10 text columns are <code>object</code>. No casting needed.</p>
+          <div class="ba-row"><span class="ba-label">Numeric</span><span class="ba-val ba-unchanged">7 cols — int64 ✔</span></div>
+          <div class="ba-row"><span class="ba-label">Text</span><span class="ba-val ba-unchanged">10 cols — object ✔</span></div>
+        </div>
+      </div>
+
+      <div class="check-card">
+        <div class="check-card-hdr"><span class="cc-badge pass">✔ PASS</span><span class="cc-title">Whitespace &amp; Case Consistency</span></div>
+        <div class="check-card-body">
+          <p>All categorical columns checked for leading/trailing spaces and mixed casing. <strong>Zero whitespace issues</strong> found. All values are consistently lowercase.</p>
+          <div class="ba-row"><span class="ba-label">Before</span><span class="ba-val ba-before">0 issues</span><span class="ba-arrow">→</span><span class="ba-label">After</span><span class="ba-val ba-after">All clean — no change</span></div>
+        </div>
+      </div>
+
+      <div class="check-card">
+        <div class="check-card-hdr"><span class="cc-badge note">⚠ NOTED — KEPT</span><span class="cc-title">Outliers (Extreme Values)</span></div>
+        <div class="check-card-body">
+          <p>Values beyond ±3 IQR found in 3 columns. These are <strong>real data points</strong> (high-wealth clients, long calls, aggressive re-contacts). All rows retained.</p>
+          <table class="out-table">
+            <thead><tr><th>Column</th><th>Outlier Rows</th><th>Max Value</th><th>Decision</th></tr></thead>
+            <tbody>
+              <tr><td>balance</td><td>1,055</td><td>€81,204</td><td><span class="badge-kept">Kept — valid</span></td></tr>
+              <tr><td>duration</td><td>636</td><td>3,881 sec</td><td><span class="badge-kept">Kept — valid</span></td></tr>
+              <tr><td>campaign</td><td>601</td><td>63 contacts</td><td><span class="badge-kept">Kept — valid</span></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="check-card">
+        <div class="check-card-hdr"><span class="cc-badge note">⚠ NOTED — KEPT</span><span class="cc-title">'unknown' Category Labels</span></div>
+        <div class="check-card-body">
+          <p><code>"unknown"</code> is a <strong>valid encoded category</strong> (not a missing value) in 4 columns — it means data was not collected at the time.</p>
+          <table class="unk-table">
+            <thead><tr><th>Column</th><th>Count</th><th>%</th><th>Visual</th></tr></thead>
+            <tbody>
+              <tr><td>poutcome</td><td>8,326</td><td>74.6%</td><td><div class="unk-pct-bar"><div class="unk-bg"><div class="unk-fill" style="width:75px"></div></div><span style="font-size:11px;color:#57606a">74.6%</span></div></td></tr>
+              <tr><td>contact</td><td>2,346</td><td>21.0%</td><td><div class="unk-pct-bar"><div class="unk-bg"><div class="unk-fill" style="width:21px"></div></div><span style="font-size:11px;color:#57606a">21.0%</span></div></td></tr>
+              <tr><td>education</td><td>497</td><td>4.5%</td><td><div class="unk-pct-bar"><div class="unk-bg"><div class="unk-fill" style="width:5px"></div></div><span style="font-size:11px;color:#57606a">4.5%</span></div></td></tr>
+              <tr><td>job</td><td>70</td><td>0.6%</td><td><div class="unk-pct-bar"><div class="unk-bg"><div class="unk-fill" style="width:1px"></div></div><span style="font-size:11px;color:#57606a">0.6%</span></div></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="check-card">
+        <div class="check-card-hdr"><span class="cc-badge info">ℹ SENTINEL VALUE</span><span class="cc-title">pdays = −1 (Never Contacted)</span></div>
+        <div class="check-card-body">
+          <p><code>pdays = −1</code> is documented behaviour meaning the client was <strong>never contacted in a prior campaign</strong> — not a data error. 8,324 rows (74.6%) carry this sentinel.</p>
+          <div class="ba-row"><span class="ba-label">Sentinel</span><span class="ba-val ba-unchanged">8,324 rows (74.6%) — retained as-is</span></div>
+          <p style="margin-top:8px;">Remaining 2,838 rows (25.4%) contain actual day counts (range 1–854).</p>
+        </div>
+      </div>
+
+      <div class="check-card">
+        <div class="check-card-hdr"><span class="cc-badge pass">✔ PASS</span><span class="cc-title">Negative Balances</span></div>
+        <div class="check-card-body">
+          <p><strong>688 customers (6.2%)</strong> have a negative average yearly balance — meaning they are <strong>overdrawn</strong>. This is financially valid; minimum is −€6,847.</p>
+          <div class="ba-row"><span class="ba-label">Negative</span><span class="ba-val ba-unchanged">688 rows — valid, retained</span></div>
+          <div class="ba-row"><span class="ba-label">Range</span><span class="ba-val ba-unchanged">−€6,847 to €81,204</span></div>
+        </div>
+      </div>
+
+    </div>
+
+    <div style="font-size:11.5px;font-weight:700;text-transform:uppercase;letter-spacing:.07em;color:#94a3b8;margin-bottom:10px;">Complete Cleaning Checklist</div>
+    <div class="status-tbl-wrap">
+      <table class="status-tbl">
+        <thead><tr><th>Check</th><th>What Was Tested</th><th>Result</th><th>Action Taken</th></tr></thead>
+        <tbody>
+          <tr><td>✅</td><td><span class="st-name">Missing Values</span></td><td><span class="st-result">0 nulls in all 17 columns</span></td><td><span class="badge-pass">None needed</span></td></tr>
+          <tr><td>✅</td><td><span class="st-name">Duplicate Rows</span></td><td><span class="st-result">0 duplicates found</span></td><td><span class="badge-pass">None needed</span></td></tr>
+          <tr><td>✅</td><td><span class="st-name">Data Types</span></td><td><span class="st-result">All 17 cols loaded correctly</span></td><td><span class="badge-pass">None needed</span></td></tr>
+          <tr><td>✅</td><td><span class="st-name">Whitespace &amp; Case</span></td><td><span class="st-result">0 issues in all categorical cols</span></td><td><span class="badge-pass">None needed</span></td></tr>
+          <tr><td>✅</td><td><span class="st-name">Value Range Validity</span></td><td><span class="st-result">Age 18–95, Day 1–31, Campaign ≥1</span></td><td><span class="badge-pass">None needed</span></td></tr>
+          <tr><td>⚠</td><td><span class="st-name">Extreme Outliers</span></td><td><span class="st-result">892 rows beyond ±3 IQR (balance, duration, campaign)</span></td><td><span class="badge-note">Retained — real data</span></td></tr>
+          <tr><td>⚠</td><td><span class="st-name">'unknown' Labels</span></td><td><span class="st-result">8,326 entries in job, education, contact, poutcome</span></td><td><span class="badge-note">Retained — valid category</span></td></tr>
+          <tr><td>ℹ</td><td><span class="st-name">pdays = −1 Sentinel</span></td><td><span class="st-result">8,324 rows (74.6%) — means "never contacted"</span></td><td><span class="badge-kept">Retained — documented</span></td></tr>
+          <tr><td>ℹ</td><td><span class="st-name">Negative Balances</span></td><td><span class="st-result">688 rows (6.2%) — overdrawn accounts</span></td><td><span class="badge-kept">Retained — financially valid</span></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════════════
+       SECTION 2 — DATA DISTRIBUTION
+  ════════════════════════════════════════════════════════ -->
+  <div class="section" id="sec2">
+    <div class="section-title">2. Data Distribution</div>
+
+    <p class="dist-intro">
+      Each column's distribution was computed in <strong>Python (pandas + numpy)</strong>.
+      Numerical columns show a <strong>histogram</strong> (frequency shape) and a <strong>box plot</strong>
+      (median, IQR, whiskers, outlier dots) side by side, plus a stats strip.
+      Categorical columns use <strong>horizontal bar charts</strong> sorted by frequency.
+    </p>
+
+    <div class="dist-sub">Numerical Columns (7)</div>
+
+    <!-- AGE -->
+    <div class="dist-row">
+      <div class="dist-card">
+        <div class="dist-card-hdr"><span class="dc-name">age</span><span class="dc-type dc-type-num">HISTOGRAM</span><span class="dc-desc">Right-skewed — bulk aged 30–50, long tail to 95</span></div>
+        <div class="dist-chart-h260" id="dh_age"></div>
+        <div class="dist-stats">
+          <div class="ds"><div class="ds-v">18</div><div class="ds-l">Min</div></div>
+          <div class="ds"><div class="ds-v">32</div><div class="ds-l">Q1</div></div>
+          <div class="ds"><div class="ds-v">39</div><div class="ds-l">Median</div></div>
+          <div class="ds"><div class="ds-v">41.2</div><div class="ds-l">Mean</div></div>
+          <div class="ds"><div class="ds-v">49</div><div class="ds-l">Q3</div></div>
+          <div class="ds"><div class="ds-v">95</div><div class="ds-l">Max</div></div>
+        </div>
+      </div>
+      <div class="dist-card">
+        <div class="dist-card-hdr"><span class="dc-name">age</span><span class="dc-type dc-type-num">BOX PLOT</span></div>
+        <div class="dist-chart-box" id="db_age"></div>
+      </div>
+    </div>
+
+    <!-- BALANCE -->
+    <div class="dist-row">
+      <div class="dist-card">
+        <div class="dist-card-hdr"><span class="dc-name">balance</span><span class="dc-type dc-type-num">HISTOGRAM</span><span class="dc-desc">Heavily right-skewed — bulk near zero, extreme high-balance outliers</span></div>
+        <div class="dist-chart-h260" id="dh_balance"></div>
+        <div class="dist-stats">
+          <div class="ds"><div class="ds-v">-6,847</div><div class="ds-l">Min</div></div>
+          <div class="ds"><div class="ds-v">122</div><div class="ds-l">Q1</div></div>
+          <div class="ds"><div class="ds-v">550</div><div class="ds-l">Median</div></div>
+          <div class="ds"><div class="ds-v">1,529</div><div class="ds-l">Mean</div></div>
+          <div class="ds"><div class="ds-v">1,708</div><div class="ds-l">Q3</div></div>
+          <div class="ds"><div class="ds-v">81,204</div><div class="ds-l">Max</div></div>
+        </div>
+      </div>
+      <div class="dist-card">
+        <div class="dist-card-hdr"><span class="dc-name">balance</span><span class="dc-type dc-type-num">BOX PLOT</span><span class="dc-desc">Mean &gt; Median confirms right skew</span></div>
+        <div class="dist-chart-box" id="db_balance"></div>
+      </div>
+    </div>
+
+    <!-- DURATION -->
+    <div class="dist-row">
+      <div class="dist-card">
+        <div class="dist-card-hdr"><span class="dc-name">duration</span><span class="dc-type dc-type-num">HISTOGRAM</span><span class="dc-desc">Right-skewed — most calls under 400s, rare very long calls</span></div>
+        <div class="dist-chart-h260" id="dh_duration"></div>
+        <div class="dist-stats">
+          <div class="ds"><div class="ds-v">2</div><div class="ds-l">Min</div></div>
+          <div class="ds"><div class="ds-v">138</div><div class="ds-l">Q1</div></div>
+          <div class="ds"><div class="ds-v">255</div><div class="ds-l">Median</div></div>
+          <div class="ds"><div class="ds-v">372</div><div class="ds-l">Mean</div></div>
+          <div class="ds"><div class="ds-v">496</div><div class="ds-l">Q3</div></div>
+          <div class="ds"><div class="ds-v">3,881</div><div class="ds-l">Max</div></div>
+        </div>
+      </div>
+      <div class="dist-card">
+        <div class="dist-card-hdr"><span class="dc-name">duration</span><span class="dc-type dc-type-num">BOX PLOT</span><span class="dc-desc">Long upper whisker, many high outliers</span></div>
+        <div class="dist-chart-box" id="db_duration"></div>
+      </div>
+    </div>
+
+    <!-- CAMPAIGN -->
+    <div class="dist-row">
+      <div class="dist-card">
+        <div class="dist-card-hdr"><span class="dc-name">campaign</span><span class="dc-type dc-type-num">HISTOGRAM</span><span class="dc-desc">Strongly right-skewed — majority contacted only 1–3 times</span></div>
+        <div class="dist-chart-h260" id="dh_campaign"></div>
+        <div class="dist-stats">
+          <div class="ds"><div class="ds-v">1</div><div class="ds-l">Min</div></div>
+          <div class="ds"><div class="ds-v">1</div><div class="ds-l">Q1</div></div>
+          <div class="ds"><div class="ds-v">2</div><div class="ds-l">Median</div></div>
+          <div class="ds"><div class="ds-v">2.51</div><div class="ds-l">Mean</div></div>
+          <div class="ds"><div class="ds-v">3</div><div class="ds-l">Q3</div></div>
+          <div class="ds"><div class="ds-v">63</div><div class="ds-l">Max</div></div>
+        </div>
+      </div>
+      <div class="dist-card">
+        <div class="dist-card-hdr"><span class="dc-name">campaign</span><span class="dc-type dc-type-num">BOX PLOT</span><span class="dc-desc">Compact box; outliers go to 63</span></div>
+        <div class="dist-chart-box" id="db_campaign"></div>
+      </div>
+    </div>
+
+    <!-- PDAYS -->
+    <div class="dist-row">
+      <div class="dist-card">
+        <div class="dist-card-hdr"><span class="dc-name">pdays</span><span class="dc-type dc-type-num">HISTOGRAM</span><span class="dc-desc">Positive values only (excl. −1 sentinel) — clustered near 90–200 days</span></div>
+        <div class="dist-chart-h260" id="dh_pdays"></div>
+        <div class="dist-stats">
+          <div class="ds"><div class="ds-v">−1</div><div class="ds-l">Sentinel</div></div>
+          <div class="ds"><div class="ds-v">8,324</div><div class="ds-l">Sentinel Rows</div></div>
+          <div class="ds"><div class="ds-v">2,838</div><div class="ds-l">With Value</div></div>
+          <div class="ds"><div class="ds-v">182</div><div class="ds-l">Median+</div></div>
+          <div class="ds"><div class="ds-v">204.8</div><div class="ds-l">Mean+</div></div>
+          <div class="ds"><div class="ds-v">854</div><div class="ds-l">Max</div></div>
+        </div>
+      </div>
+      <div class="dist-card">
+        <div class="dist-card-hdr"><span class="dc-name">pdays</span><span class="dc-type dc-type-num">BOX PLOT</span><span class="dc-desc">Positive values only</span></div>
+        <div class="dist-chart-box" id="db_pdays"></div>
+      </div>
+    </div>
+
+    <!-- PREVIOUS -->
+    <div class="dist-row">
+      <div class="dist-card">
+        <div class="dist-card-hdr"><span class="dc-name">previous</span><span class="dc-type dc-type-num">HISTOGRAM</span><span class="dc-desc">Extremely right-skewed — 88.7% have 0 prior contacts</span></div>
+        <div class="dist-chart-h260" id="dh_previous"></div>
+        <div class="dist-stats">
+          <div class="ds"><div class="ds-v">0</div><div class="ds-l">Min</div></div>
+          <div class="ds"><div class="ds-v">0</div><div class="ds-l">Q1</div></div>
+          <div class="ds"><div class="ds-v">0</div><div class="ds-l">Median</div></div>
+          <div class="ds"><div class="ds-v">0.83</div><div class="ds-l">Mean</div></div>
+          <div class="ds"><div class="ds-v">1</div><div class="ds-l">Q3</div></div>
+          <div class="ds"><div class="ds-v">58</div><div class="ds-l">Max</div></div>
+        </div>
+      </div>
+      <div class="dist-card">
+        <div class="dist-card-hdr"><span class="dc-name">previous</span><span class="dc-type dc-type-num">BOX PLOT</span><span class="dc-desc">Near-zero box, outliers to 58</span></div>
+        <div class="dist-chart-box" id="db_previous"></div>
+      </div>
+    </div>
+
+    <!-- DAY -->
+    <div class="dist-row">
+      <div class="dist-card">
+        <div class="dist-card-hdr"><span class="dc-name">day</span><span class="dc-type dc-type-num">HISTOGRAM</span><span class="dc-desc">Near-uniform across month days — slight mid-month peaks</span></div>
+        <div class="dist-chart-h260" id="dh_day"></div>
+        <div class="dist-stats">
+          <div class="ds"><div class="ds-v">1</div><div class="ds-l">Min</div></div>
+          <div class="ds"><div class="ds-v">8</div><div class="ds-l">Q1</div></div>
+          <div class="ds"><div class="ds-v">15</div><div class="ds-l">Median</div></div>
+          <div class="ds"><div class="ds-v">15.7</div><div class="ds-l">Mean</div></div>
+          <div class="ds"><div class="ds-v">22</div><div class="ds-l">Q3</div></div>
+          <div class="ds"><div class="ds-v">31</div><div class="ds-l">Max</div></div>
+        </div>
+      </div>
+      <div class="dist-card">
+        <div class="dist-card-hdr"><span class="dc-name">day</span><span class="dc-type dc-type-num">BOX PLOT</span><span class="dc-desc">Roughly uniform — symmetric box</span></div>
+        <div class="dist-chart-box" id="db_day"></div>
+      </div>
+    </div>
+
+    <div class="dist-sub">Categorical Columns (9 + target)</div>
+    <div class="cat-grid">
+
+      <div class="cat-card">
+        <div class="cat-card-hdr"><span class="cc-name">job</span><span class="dc-type dc-type-cat">CAT</span><span style="margin-left:auto;font-size:11.5px;color:#94a3b8">12 categories</span></div>
+        <div class="cat-chart-h240" id="dc_job"></div>
+      </div>
+
+      <div class="cat-card">
+        <div class="cat-card-hdr"><span class="cc-name">education</span><span class="dc-type dc-type-cat">CAT</span><span style="margin-left:auto;font-size:11.5px;color:#94a3b8">4 categories</span></div>
+        <div class="cat-chart-h240" id="dc_education"></div>
+      </div>
+
+      <div class="cat-card">
+        <div class="cat-card-hdr"><span class="cc-name">marital</span><span class="dc-type dc-type-cat">CAT</span><span style="margin-left:auto;font-size:11.5px;color:#94a3b8">3 categories</span></div>
+        <div class="cat-chart-h220" id="dc_marital"></div>
+      </div>
+
+      <div class="cat-card">
+        <div class="cat-card-hdr"><span class="cc-name">contact</span><span class="dc-type dc-type-cat">CAT</span><span style="margin-left:auto;font-size:11.5px;color:#94a3b8">3 categories</span></div>
+        <div class="cat-chart-h220" id="dc_contact"></div>
+      </div>
+
+      <div class="cat-card">
+        <div class="cat-card-hdr"><span class="cc-name">month</span><span class="dc-type dc-type-cat">CAT</span><span style="margin-left:auto;font-size:11.5px;color:#94a3b8">12 categories</span></div>
+        <div class="cat-chart-h240" id="dc_month"></div>
+      </div>
+
+      <div class="cat-card">
+        <div class="cat-card-hdr"><span class="cc-name">poutcome</span><span class="dc-type dc-type-cat">CAT</span><span style="margin-left:auto;font-size:11.5px;color:#94a3b8">4 categories</span></div>
+        <div class="cat-chart-h220" id="dc_poutcome"></div>
+      </div>
+
+      <div class="cat-card">
+        <div class="cat-card-hdr"><span class="cc-name">housing</span><span class="dc-type dc-type-cat">CAT</span><span style="margin-left:auto;font-size:11.5px;color:#94a3b8">2 categories</span></div>
+        <div class="cat-chart-h220" id="dc_housing"></div>
+      </div>
+
+      <div class="cat-card">
+        <div class="cat-card-hdr"><span class="cc-name">deposit (target)</span><span class="dc-type" style="background:#fef9c3;color:#b45309;font-size:10.5px;font-weight:700;padding:1px 7px;border-radius:4px;">TARGET</span><span style="margin-left:auto;font-size:11.5px;color:#94a3b8">2 categories</span></div>
+        <div class="cat-chart-h220" id="dc_deposit"></div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════════════
+       SECTION 3 — DATA CORRELATION
+  ════════════════════════════════════════════════════════ -->
+  <div class="section" id="sec3">
+    <div class="section-title">3. Data Correlation</div>
+
+    <p class="corr-intro">
+      Correlation analysis was performed in <strong>Python (pandas + scipy)</strong> in three parts:
+      (1) <strong>Pearson correlation heatmap</strong> among all 7 numerical columns to find linear relationships;
+      (2) <strong>Point-Biserial correlation</strong> between the binary target <em>deposit</em> and each numeric column;
+      (3) <strong>Cramér's V</strong> (chi-square based) between <em>deposit</em> and each categorical column to measure association strength.
+      Charts below show deposit subscription rates by key categories to make patterns visual.
+    </p>
+
+    <!-- Num-num heatmap -->
+    <div class="dist-sub">Numerical vs Numerical — Pearson Correlation Heatmap</div>
+    <div class="heatmap-wrap">
+      <div class="heatmap-chart" id="corrHeatmap"></div>
+    </div>
+
+    <!-- Top correlations (numeric) -->
+    <div class="corr-top-grid">
+      <div class="corr-top-card">
+        <div class="ctc-cols"><code>pdays</code> ↔ <code>previous</code></div>
+        <div class="ctc-r pos">r = 0.507</div>
+        <div class="ctc-desc">Clients contacted more days ago also had more prior contacts — moderate positive link.</div>
+      </div>
+      <div class="corr-top-card">
+        <div class="ctc-cols"><code>campaign</code> ↔ <code>day</code></div>
+        <div class="ctc-r pos">r = 0.137</div>
+        <div class="ctc-desc">Slightly more contacts tend to occur later in the month.</div>
+      </div>
+      <div class="corr-top-card">
+        <div class="ctc-cols"><code>age</code> ↔ <code>balance</code></div>
+        <div class="ctc-r pos">r = 0.112</div>
+        <div class="ctc-desc">Older clients tend to hold slightly higher balances — a weak but expected pattern.</div>
+      </div>
+      <div class="corr-top-card">
+        <div class="ctc-cols"><code>campaign</code> ↔ <code>pdays</code></div>
+        <div class="ctc-r neg">r = −0.103</div>
+        <div class="ctc-desc">More current-campaign contacts slightly correlates with fewer days since prior contact.</div>
+      </div>
+    </div>
+
+    <!-- Point-biserial table -->
+    <div class="dist-sub">Numerical vs Target — Point-Biserial Correlation (deposit = yes/no)</div>
+    <div class="pb-tbl-wrap">
+      <table class="pb-tbl">
+        <thead><tr><th>Column</th><th>r Value</th><th>Direction</th><th>Visual (centre = 0)</th><th>Significance</th><th>Interpretation</th></tr></thead>
+        <tbody>
+          <tr>
+            <td><strong>duration</strong></td><td><strong>+0.452</strong></td><td>Positive</td>
+            <td><div class="pb-bar-wrap"><div class="pb-bar-bg"><div class="pb-bar-fill pb-bar-pos" style="width:27px"></div></div></div></td>
+            <td><span class="pb-sig strong">Strong</span></td>
+            <td style="font-size:12px;color:#57606a">Longer calls → higher subscription rate</td>
+          </tr>
+          <tr>
+            <td><strong>pdays</strong></td><td><strong>+0.152</strong></td><td>Positive</td>
+            <td><div class="pb-bar-wrap"><div class="pb-bar-bg"><div class="pb-bar-fill pb-bar-pos" style="width:9px"></div></div></div></td>
+            <td><span class="pb-sig moderate">Moderate</span></td>
+            <td style="font-size:12px;color:#57606a">More days since prior contact → slightly more likely to subscribe</td>
+          </tr>
+          <tr>
+            <td><strong>previous</strong></td><td><strong>+0.140</strong></td><td>Positive</td>
+            <td><div class="pb-bar-wrap"><div class="pb-bar-bg"><div class="pb-bar-fill pb-bar-pos" style="width:8px"></div></div></div></td>
+            <td><span class="pb-sig moderate">Moderate</span></td>
+            <td style="font-size:12px;color:#57606a">More prior contacts → slightly more likely to subscribe</td>
+          </tr>
+          <tr>
+            <td><strong>balance</strong></td><td><strong>+0.081</strong></td><td>Positive</td>
+            <td><div class="pb-bar-wrap"><div class="pb-bar-bg"><div class="pb-bar-fill pb-bar-pos" style="width:5px"></div></div></div></td>
+            <td><span class="pb-sig weak">Weak</span></td>
+            <td style="font-size:12px;color:#57606a">Higher balance clients slightly more likely to subscribe</td>
+          </tr>
+          <tr>
+            <td><strong>age</strong></td><td><strong>+0.035</strong></td><td>Positive</td>
+            <td><div class="pb-bar-wrap"><div class="pb-bar-bg"><div class="pb-bar-fill pb-bar-pos" style="width:2px"></div></div></div></td>
+            <td><span class="pb-sig weak">Weak</span></td>
+            <td style="font-size:12px;color:#57606a">Slight positive — older clients marginally more likely to subscribe</td>
+          </tr>
+          <tr>
+            <td><strong>day</strong></td><td><strong>−0.056</strong></td><td>Negative</td>
+            <td><div class="pb-bar-wrap"><div class="pb-bar-bg"><div class="pb-bar-fill pb-bar-neg" style="width:3px"></div></div></div></td>
+            <td><span class="pb-sig weak">Weak</span></td>
+            <td style="font-size:12px;color:#57606a">Very slight decline in subscription rate later in the month</td>
+          </tr>
+          <tr>
+            <td><strong>campaign</strong></td><td><strong>−0.128</strong></td><td>Negative</td>
+            <td><div class="pb-bar-wrap"><div class="pb-bar-bg"><div class="pb-bar-fill pb-bar-neg" style="width:8px"></div></div></div></td>
+            <td><span class="pb-sig moderate">Moderate</span></td>
+            <td style="font-size:12px;color:#57606a">More contacts in this campaign → lower chance of subscription</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- Cramér's V -->
+    <div class="dist-sub">Categorical vs Target — Cramér's V Association Strength</div>
+    <div class="cramers-wrap">
+      <div class="cramers-chart" id="cramersChart"></div>
+    </div>
+
+    <!-- Deposit rate by category charts -->
+    <div class="dist-sub">Deposit Subscription Rate by Key Features</div>
+    <div class="corr-feat-grid">
+
+      <div class="corr-feat-card">
+        <div class="corr-feat-hdr"><span class="cf-name">month → deposit rate %</span><span class="cf-v">V = 0.306 (Strongest)</span></div>
+        <div class="corr-feat-chart" id="cf_month"></div>
+      </div>
+
+      <div class="corr-feat-card">
+        <div class="corr-feat-hdr"><span class="cf-name">poutcome → deposit rate %</span><span class="cf-v">V = 0.300</span></div>
+        <div class="corr-feat-chart" id="cf_poutcome"></div>
+      </div>
+
+      <div class="corr-feat-card">
+        <div class="corr-feat-hdr"><span class="cf-name">contact → deposit rate %</span><span class="cf-v">V = 0.257</span></div>
+        <div class="corr-feat-chart" id="cf_contact"></div>
+      </div>
+
+      <div class="corr-feat-card">
+        <div class="corr-feat-hdr"><span class="cf-name">housing → deposit rate %</span><span class="cf-v">V = 0.204</span></div>
+        <div class="corr-feat-chart" id="cf_housing"></div>
+      </div>
+
+      <div class="corr-feat-card">
+        <div class="corr-feat-hdr"><span class="cf-name">job → deposit rate %</span><span class="cf-v">V = 0.184</span></div>
+        <div class="corr-feat-chart tall" id="cf_job"></div>
+      </div>
+
+      <div class="corr-feat-card">
+        <div class="corr-feat-hdr"><span class="cf-name">loan → deposit rate %</span><span class="cf-v">V = 0.111</span></div>
+        <div class="corr-feat-chart" id="cf_loan"></div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════════════
+       SECTION 4 — KEY PERFORMANCE INDICATORS
+  ════════════════════════════════════════════════════════ -->
+  <div class="section" id="sec4">
+    <div class="section-title">4. Key Performance Indicators (KPIs)</div>
+
+    <p class="kpi-intro">
+      The following KPIs distil the most actionable metrics from the bank's telephone marketing campaign.
+      Values are computed directly from the <strong>11,162-row dataset</strong> using Python (pandas).
+      They quantify campaign reach, conversion efficiency, engagement quality, and the impact of key
+      behavioural and demographic factors on term deposit subscription.
+    </p>
+
+    <!-- ── Top-line KPI cards ── -->
+    <div class="kpi-top-grid">
+
+      <div class="kpi-card" style="--kpi-accent:#22c55e;">
+        <div class="kpi-val">47.4%</div>
+        <div class="kpi-lbl">Overall Subscription Rate</div>
+        <div class="kpi-sub">5,289 of 11,162 clients subscribed to a term deposit</div>
+        <span class="kpi-trend up">▲ Near-balanced target</span>
+      </div>
+
+      <div class="kpi-card" style="--kpi-accent:#3b82d4;">
+        <div class="kpi-val">372s</div>
+        <div class="kpi-lbl">Avg Call Duration</div>
+        <div class="kpi-sub">Subscribers avg 537s vs 220s for non-subscribers — 2.4× longer</div>
+        <span class="kpi-trend up">▲ Duration predicts conversion</span>
+      </div>
+
+      <div class="kpi-card" style="--kpi-accent:#f59e0b;">
+        <div class="kpi-val">2.51</div>
+        <div class="kpi-lbl">Avg Contacts / Client</div>
+        <div class="kpi-sub">Median is 2; aggressive re-contact (>6) correlates with lower conversion</div>
+        <span class="kpi-trend down">▼ Over-contact reduces rate</span>
+      </div>
+
+      <div class="kpi-card" style="--kpi-accent:#7c3aed;">
+        <div class="kpi-val">91.3%</div>
+        <div class="kpi-lbl">Prior Success Conversion</div>
+        <div class="kpi-sub">Clients with poutcome = "success" in prior campaign subscribe at 91.3%</div>
+        <span class="kpi-trend up">▲ Strongest single predictor</span>
+      </div>
+
+    </div>
+
+    <!-- ── Row 2 KPI cards ── -->
+    <div class="kpi-top-grid">
+
+      <div class="kpi-card" style="--kpi-accent:#0ea5e9;">
+        <div class="kpi-val">54.3%</div>
+        <div class="kpi-lbl">Cellular Conversion Rate</div>
+        <div class="kpi-sub">Cellular contact yields 54.3% subscription vs 22.6% for unknown channel</div>
+        <span class="kpi-trend up">▲ 2.4× better than unknown</span>
+      </div>
+
+      <div class="kpi-card" style="--kpi-accent:#22c55e;">
+        <div class="kpi-val">74.7%</div>
+        <div class="kpi-lbl">Student Conversion Rate</div>
+        <div class="kpi-sub">Students subscribe at 74.7% — highest among all 12 job categories</div>
+        <span class="kpi-trend up">▲ Top job segment</span>
+      </div>
+
+      <div class="kpi-card" style="--kpi-accent:#dc2626;">
+        <div class="kpi-val">36.4%</div>
+        <div class="kpi-lbl">Blue-collar Conversion Rate</div>
+        <div class="kpi-sub">Blue-collar workers show the lowest subscription rate across all jobs</div>
+        <span class="kpi-trend down">▼ Lowest job segment</span>
+      </div>
+
+      <div class="kpi-card" style="--kpi-accent:#f59e0b;">
+        <div class="kpi-val">€1,529</div>
+        <div class="kpi-lbl">Avg Account Balance</div>
+        <div class="kpi-sub">Mean balance; median is €550 — heavy right skew from high-wealth outliers</div>
+        <span class="kpi-trend neu">— Skewed distribution</span>
+      </div>
+
+    </div>
+
+    <!-- ── Charts row: Subscription donut + Conversion by contacts ── -->
+    <div class="kpi-charts-row">
+
+      <div class="kpi-chart-card">
+        <div class="kpi-chart-hdr">
+          <span class="kch-title">Target Split — Subscription vs No Subscription</span>
+          <span class="kch-sub">n = 11,162</span>
+        </div>
+        <div class="kpi-chart-h240" id="kpi_donut"></div>
+      </div>
+
+      <div class="kpi-chart-card">
+        <div class="kpi-chart-hdr">
+          <span class="kch-title">Conversion Rate by Number of Contacts (campaign)</span>
+          <span class="kch-sub">More contacts → lower rate</span>
+        </div>
+        <div class="kpi-chart-h240" id="kpi_contacts"></div>
+      </div>
+
+    </div>
+
+    <!-- ── Charts row: Avg call duration + monthly conversion ── -->
+    <div class="kpi-charts-row">
+
+      <div class="kpi-chart-card">
+        <div class="kpi-chart-hdr">
+          <span class="kch-title">Avg Call Duration: Subscribers vs Non-subscribers</span>
+          <span class="kch-sub">seconds</span>
+        </div>
+        <div class="kpi-chart-h200" id="kpi_duration"></div>
+      </div>
+
+      <div class="kpi-chart-card">
+        <div class="kpi-chart-hdr">
+          <span class="kch-title">Monthly Conversion Rate (%)</span>
+          <span class="kch-sub">Best months: Dec, Mar, Sep, Oct</span>
+        </div>
+        <div class="kpi-chart-h200" id="kpi_monthly"></div>
+      </div>
+
+    </div>
+
+    <!-- ── Key Insights ── -->
+    <div style="font-size:11.5px;font-weight:700;text-transform:uppercase;letter-spacing:.07em;color:#94a3b8;margin-bottom:12px;">Key Actionable Insights</div>
+    <div class="kpi-insight-grid">
+
+      <div class="kpi-insight">
+        <span class="kpi-insight-icon">📞</span>
+        <div class="kpi-insight-body">
+          <div class="ki-title">Call Duration Is the Strongest Numerical Signal</div>
+          <div class="ki-text">Subscribers average 537 seconds per call vs 220 seconds for non-subscribers. Longer, more engaged conversations are the clearest real-time indicator that a client will convert — agents should aim to keep calls substantive.</div>
+        </div>
+      </div>
+
+      <div class="kpi-insight">
+        <span class="kpi-insight-icon">🏆</span>
+        <div class="kpi-insight-body">
+          <div class="ki-title">Prior Campaign Success Predicts 91.3% Conversion</div>
+          <div class="ki-text">Clients where poutcome = "success" convert at an extraordinary 91.3% rate. Re-targeting previously successful clients should be the primary acquisition strategy before broadening to cold outreach.</div>
+        </div>
+      </div>
+
+      <div class="kpi-insight">
+        <span class="kpi-insight-icon">📅</span>
+        <div class="kpi-insight-body">
+          <div class="ki-title">December, March &amp; September Are Peak Conversion Months</div>
+          <div class="ki-text">Conversion rates reach 90.9% in December, 89.9% in March, and 84.3% in September — despite lower contact volumes. Concentrating campaign effort in these months could dramatically improve overall conversion efficiency.</div>
+        </div>
+      </div>
+
+      <div class="kpi-insight">
+        <span class="kpi-insight-icon">📵</span>
+        <div class="kpi-insight-body">
+          <div class="ki-title">Stop After 3 Contacts — Re-contact Diminishes Returns</div>
+          <div class="ki-text">Clients contacted once convert at ~55%; by the 4th contact this drops to ~37% and continues falling. The campaign contact limit should be capped at 3 to maximise ROI and avoid customer fatigue.</div>
+        </div>
+      </div>
+
+      <div class="kpi-insight">
+        <span class="kpi-insight-icon">📱</span>
+        <div class="kpi-insight-body">
+          <div class="ki-title">Use Cellular — It Outperforms Other Channels 2.4×</div>
+          <div class="ki-text">Cellular contact yields a 54.3% subscription rate versus just 22.6% for the "unknown" channel. Ensuring contact method is recorded and cellular is used wherever possible is a low-cost, high-impact operational improvement.</div>
+        </div>
+      </div>
+
+      <div class="kpi-insight">
+        <span class="kpi-insight-icon">🎓</span>
+        <div class="kpi-insight-body">
+          <div class="ki-title">Students &amp; Retirees Are the Highest-Value Segments</div>
+          <div class="ki-text">Students subscribe at 74.7% and retirees at 66.3% — well above the 47.4% overall rate. These segments should receive priority targeting, tailored messaging, and faster follow-up given their demonstrated propensity to convert.</div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════════════
+       SECTION 5 — AI ASSIST
+  ════════════════════════════════════════════════════════ -->
+  <div class="section" id="sec5">
+    <div class="section-title">5. AI Assist — Ask About This Data</div>
+
+    <p class="ai-intro">
+      Enter your <strong>Groq API key</strong> below to unlock the AI assistant. You can then ask any question
+      about the bank marketing dataset, the analysis findings, statistical concepts, or the KPIs —
+      and receive answers powered by <strong>Llama 3 (via Groq)</strong>.
+      Your key is stored only in your browser's <code>sessionStorage</code> and is never sent anywhere except directly to Groq's API.
+    </p>
+
+    <!-- API key row -->
+    <div class="ai-key-row">
+      <label for="aiKeyInput">🔑 Groq API Key</label>
+      <input id="aiKeyInput" class="ai-key-input" type="password" placeholder="gsk_..." autocomplete="off" spellcheck="false">
+      <button class="ai-key-btn ai-key-save" onclick="aiSaveKey()">Save Key</button>
+      <button class="ai-key-btn ai-key-clear" onclick="aiClearKey()" style="display:none" id="aiClearBtn">Clear</button>
+      <span class="ai-key-status unset" id="aiKeyStatus">⚠ No key set</span>
+    </div>
+
+    <!-- Suggested questions -->
+    <div class="ai-suggestion-row">
+      <span style="font-size:11px;font-weight:700;color:#94a3b8;align-self:center;white-space:nowrap;">Try asking:</span>
+      <button class="ai-suggestion" onclick="aiSuggest(this)">What is the overall subscription rate?</button>
+      <button class="ai-suggestion" onclick="aiSuggest(this)">Which job type converts best?</button>
+      <button class="ai-suggestion" onclick="aiSuggest(this)">Why is call duration important?</button>
+      <button class="ai-suggestion" onclick="aiSuggest(this)">What do the correlations tell us?</button>
+      <button class="ai-suggestion" onclick="aiSuggest(this)">Which months have the highest conversion?</button>
+      <button class="ai-suggestion" onclick="aiSuggest(this)">Summarise the key findings</button>
+    </div>
+
+    <!-- Chat UI -->
+    <div class="ai-chat-wrap">
+      <div class="ai-chat-hdr">
+        <span class="ai-chat-hdr-dot"></span>
+        <span class="ai-chat-hdr-title">Bank Marketing Data Assistant</span>
+        <span class="ai-chat-hdr-model">llama-3.3-70b-versatile · Groq</span>
+      </div>
+
+      <div class="ai-messages" id="aiMessages">
+        <!-- welcome message -->
+        <div class="ai-msg bot">
+          <div class="ai-avatar bot">AI</div>
+          <div class="ai-bubble">
+            <p>👋 Hi! I'm your Bank Marketing Data Assistant.</p>
+            <p>I have full context of this analysis — the dataset structure, cleaning steps, distributions, correlations, and KPIs. Save your Groq API key above and ask me anything about the data.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="ai-input-row">
+        <textarea id="aiInput" class="ai-input" rows="1"
+          placeholder="Ask a question about the bank marketing data..."
+          onkeydown="if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();aiSend()}"
+          oninput="this.style.height='auto';this.style.height=Math.min(this.scrollHeight,100)+'px'"></textarea>
+        <button class="ai-send-btn" id="aiSendBtn" onclick="aiSend()">Send ↑</button>
+      </div>
+
+      <div class="ai-disclaimer">
+        Your Groq key is stored in <code>sessionStorage</code> only — it is never logged, tracked, or sent to any server other than <strong>api.groq.com</strong>.
+      </div>
+    </div>
+  </div>
+
+  <div class="footer">Made with IBM Bob</div>
+  </div><!-- /.page -->
+  </div><!-- /.main-col -->
+
+  <!-- ════════════════════ RIGHT SIDEBAR ════════════════════ -->
+  <aside class="sidebar">
+
+    <!-- Avatar + name -->
+    <div class="sb-avatar">AS</div>
+    <div class="sb-name">Akash S</div>
+    <div class="sb-role">MCA · Year 1</div>
+
+    <!-- Student details -->
+    <div class="sb-section-label">Student Details</div>
+
+    <div class="sb-row">
+      <span class="sb-key">Roll No</span>
+      <span class="sb-val">26250107</span>
+    </div>
+    <div class="sb-row">
+      <span class="sb-key">Branch</span>
+      <span class="sb-val">MCA</span>
+    </div>
+    <div class="sb-row">
+      <span class="sb-key">Year</span>
+      <span class="sb-val">1st Year</span>
+    </div>
+    <div class="sb-row">
+      <span class="sb-key">College</span>
+      <span class="sb-val">St. Aloysius Deemed to be University, Mangalore</span>
+    </div>
+    <div class="sb-row">
+      <span class="sb-key">Date</span>
+      <span class="sb-val">19 / 12 / 2026</span>
+    </div>
+
+    <hr class="sb-divider">
+
+    <!-- Project details -->
+    <div class="sb-section-label">Project Details</div>
+
+    <div class="sb-project-title">
+      Bank Marketing: Who Says Yes to a Term Deposit?
+    </div>
+
+    <div class="sb-row">
+      <span class="sb-key">Description</span>
+    </div>
+    <p class="sb-desc">
+      Exploratory data analysis on a Portuguese bank's direct phone marketing campaign.
+      Covers data cleaning, distribution analysis, and correlation study to understand
+      which customer profiles are most likely to subscribe to a term deposit.
+    </p>
+
+    <div class="sb-link-row">
+      <span class="sb-key">Data Source</span>
+      <span class="sb-source-val">UCI Machine Learning Repository</span>
+    </div>
+    <div class="sb-link-row">
+      <span class="sb-key">Data Source Link</span>
+      <a href="https://archive.ics.uci.edu/dataset/222/bank+marketing" target="_blank">archive.ics.uci.edu › bank+marketing</a>
+    </div>
+
+    <hr class="sb-divider">
+
+    <div class="sb-row" style="margin-top:4px;">
+      <span class="sb-key">Tool</span>
+      <span class="sb-val">Python · pandas · numpy · scipy</span>
+    </div>
+    <div class="sb-row">
+      <span class="sb-key">Visualisation</span>
+      <span class="sb-val">ECharts 5</span>
+    </div>
+    <div class="sb-row">
+      <span class="sb-key">Records</span>
+      <span class="sb-val">11,162 rows × 17 columns</span>
+    </div>
+
+  </aside>
+
+</div><!-- /.shell -->
+
+<script>
+// ════════════════════════════════════════
+// DATA PREVIEW TABLE (all rows, 7 visible)
+// ════════════════════════════════════════
+const rows = [
+  [59,'admin.','married','secondary','no',2343,'yes','no','unknown',5,'may',1042,1,-1,0,'unknown','yes'],
+  [56,'admin.','married','secondary','no',45,'no','no','unknown',5,'may',1467,1,-1,0,'unknown','yes'],
+  [41,'technician','married','secondary','no',1270,'yes','no','unknown',5,'may',1389,1,-1,0,'unknown','yes'],
+  [55,'services','married','secondary','no',2476,'yes','no','unknown',5,'may',579,1,-1,0,'unknown','yes'],
+  [54,'admin.','married','tertiary','no',184,'no','no','unknown',5,'may',673,2,-1,0,'unknown','yes'],
+  [42,'management','single','tertiary','no',0,'yes','yes','unknown',5,'may',562,2,-1,0,'unknown','yes'],
+  [56,'management','married','tertiary','no',830,'yes','yes','unknown',6,'may',1201,1,-1,0,'unknown','yes'],
+  [60,'retired','divorced','secondary','no',545,'yes','no','unknown',6,'may',1030,1,-1,0,'unknown','yes'],
+  [37,'technician','married','secondary','no',1,'yes','no','unknown',6,'may',608,1,-1,0,'unknown','yes'],
+  [28,'services','single','secondary','no',5090,'yes','no','unknown',6,'may',1297,3,-1,0,'unknown','yes'],
+  [38,'admin.','single','secondary','no',100,'yes','no','unknown',7,'may',786,1,-1,0,'unknown','yes'],
+  [30,'blue-collar','married','secondary','no',309,'yes','no','unknown',7,'may',1574,2,-1,0,'unknown','yes'],
+  [29,'management','married','tertiary','no',199,'yes','yes','unknown',7,'may',1689,4,-1,0,'unknown','yes'],
+  [46,'blue-collar','single','tertiary','no',460,'yes','no','unknown',7,'may',1102,2,-1,0,'unknown','yes'],
+  [31,'admin.','single','secondary','no',703,'yes','no','unknown',7,'may',943,2,-1,0,'unknown','no'],
+  [35,'management','divorced','tertiary','no',-88,'yes','no','unknown',7,'may',200,3,-1,0,'unknown','no'],
+  [32,'blue-collar','single','secondary','no',167,'yes','no','unknown',7,'may',1217,1,-1,0,'unknown','yes'],
+  [49,'services','married','secondary','no',471,'yes','no','unknown',7,'may',209,2,-1,0,'unknown','no'],
+  [41,'admin.','divorced','secondary','no',270,'yes','no','unknown',7,'may',2478,1,-1,0,'unknown','yes'],
+  [49,'management','married','tertiary','no',1398,'yes','no','unknown',7,'may',1941,1,-1,0,'unknown','yes']
+];
+// col types: num=0,cat=1 for each of 17 cols
+const colTypes = ['num','cat','cat','cat','cat','num','cat','cat','cat','num','cat','num','num','num','num','cat','uniq'];
+const tbody = document.getElementById('previewBody');
+rows.forEach((r,i) => {
+  const tr = document.createElement('tr');
+  let html = `<td class="td-rn">${i+1}</td>`;
+  r.forEach((v,ci) => {
+    const t = colTypes[ci];
+    let cell = v;
+    if ((v === 'yes' || v === 'no') && ci === 16) {
+      cell = v === 'yes' ? `<span class="chip-yes">yes</span>` : `<span class="chip-no">no</span>`;
+    }
+    html += `<td class="td-${t}">${cell}</td>`;
+  });
+  tr.innerHTML = html;
+  tbody.appendChild(tr);
+});
+
+// ════════════════════════════════════════
+// HELPERS
+// ════════════════════════════════════════
+function initChart(id) { return echarts.init(document.getElementById(id)); }
+const NUM_COLOR = '#3b82d4';
+const CAT_COLOR = '#7c3aed';
+const BOX_COLOR = '#0ea5e9';
+
+// ════════════════════════════════════════
+// HISTOGRAMS
+// ════════════════════════════════════════
+function makeHistogram(id, mids, counts, color, xLabel) {
+  const c = initChart(id);
+  c.setOption({
+    grid:{top:10,right:16,bottom:48,left:52},
+    tooltip:{trigger:'axis',formatter:p=>`${xLabel}: ${p[0].name}<br/>Count: ${p[0].value.toLocaleString()}`},
+    xAxis:{type:'category',data:mids.map(v=>typeof v==='number'?Math.round(v).toLocaleString():v),
+           axisLabel:{fontSize:9,rotate:30,color:'#94a3b8'},axisLine:{lineStyle:{color:'#e5e7eb'}}},
+    yAxis:{type:'value',axisLabel:{fontSize:9,color:'#94a3b8',formatter:v=>v>=1000?Math.round(v/1000)+'k':v},splitLine:{lineStyle:{color:'#f0f4f8'}}},
+    series:[{type:'bar',data:counts,itemStyle:{color:color,borderRadius:[3,3,0,0]},barMaxWidth:28}]
+  });
+}
+
+makeHistogram('dh_age',
+  [19.9,23.8,27.6,31.5,35.3,39.2,43.0,46.9,50.7,54.6,58.4,62.3,66.1,70.0,73.8,77.7,81.5,85.4,89.2,93.1],
+  [71,379,1101,1893,1729,1321,782,980,834,765,696,186,109,70,93,81,43,19,5,5], NUM_COLOR, 'Age');
+
+makeHistogram('dh_balance',
+  [-4646,-243,4159,8562,12965,17367,21770,26172,30575,34977,39380,43782,48185,52587,56990,61393,65795,70198,74600,79003],
+  [3,8670,1967,329,107,29,26,11,7,5,0,1,0,3,1,0,1,0,0,2], NUM_COLOR, 'Balance (€)');
+
+makeHistogram('dh_duration',
+  [99,293,487,681,875,1069,1263,1457,1651,1845,2039,2232,2426,2620,2814,3008,3202,3396,3590,3784],
+  [4292,3208,1422,933,546,342,183,110,59,25,20,3,6,3,3,3,3,0,0,1], NUM_COLOR, 'Duration (s)');
+
+makeHistogram('dh_campaign',
+  [2.6,5.6,8.8,11.9,15.0,18.0,21.2,24.2,27.4,30.4,33.6,36.7,39.8,42.8,46.0,49.0,52.2,55.2,58.4,61.4],
+  [9918,782,252,99,37,27,17,11,5,7,3,0,1,2,0,0,0,0,0,1], NUM_COLOR, 'Campaign contacts');
+
+makeHistogram('dh_pdays',
+  [22,65,108,150,193,236,278,321,364,406,449,492,534,577,619,662,705,747,790,833],
+  [76,150,718,211,722,92,213,203,284,61,40,16,17,8,3,3,3,3,11,4], NUM_COLOR, 'pdays');
+
+makeHistogram('dh_previous',
+  [1.4,4.4,7.2,10.1,13.0,16.0,18.8,21.8,24.6,27.6,30.4,33.3,36.2,39.2,42.0,45.0,47.8,50.8,53.6,56.6],
+  [9904,844,254,87,33,18,7,4,1,3,2,0,1,1,1,0,0,0,1,1], NUM_COLOR, 'Previous contacts');
+
+makeHistogram('dh_day',
+  [1.8,3.2,4.8,6.2,7.8,9.2,10.8,12.2,13.8,15.2,16.8,18.2,19.8,21.2,22.8,24.2,25.8,27.2,28.8,30.2],
+  [456,306,879,447,801,364,536,445,916,466,780,548,954,452,514,122,476,284,798,618], NUM_COLOR, 'Day');
+
+// ════════════════════════════════════════
+// BOX PLOTS
+// ════════════════════════════════════════
+function makeBoxPlot(id, col, q1, med, q3, loW, hiW, outliers, mean) {
+  const c = initChart(id);
+  const outlierData = outliers.map(v=>[0,v]);
+  c.setOption({
+    grid:{top:20,right:24,bottom:28,left:40},
+    tooltip:{trigger:'item',formatter:p=>{
+      if(p.seriesName==='outliers') return `Outlier: ${p.value[1].toLocaleString()}`;
+      return `${col}<br/>Min whisker: ${loW.toLocaleString()}<br/>Q1: ${q1.toLocaleString()}<br/>Median: ${med.toLocaleString()}<br/>Mean: ${mean.toLocaleString()}<br/>Q3: ${q3.toLocaleString()}<br/>Max whisker: ${hiW.toLocaleString()}`;
+    }},
+    xAxis:{type:'value',axisLabel:{fontSize:9,color:'#94a3b8',formatter:v=>v>=1000?Math.round(v/1000)+'k':v},splitLine:{lineStyle:{color:'#f0f4f8'}}},
+    yAxis:{type:'category',data:[col],axisLabel:{fontSize:9,color:'#94a3b8'}},
+    series:[
+      {name:'box',type:'boxplot',data:[[loW,q1,med,q3,hiW]],
+       itemStyle:{color:'#e0f2fe',borderColor:BOX_COLOR,borderWidth:1.5},
+       boxWidth:['30%','50%']},
+      {name:'outliers',type:'scatter',data:outlierData,
+       symbolSize:4,itemStyle:{color:'#f97316',opacity:0.6}},
+      {name:'mean',type:'scatter',data:[[mean,0]],
+       symbol:'diamond',symbolSize:8,itemStyle:{color:'#dc2626'}}
+    ]
+  });
+}
+
+makeBoxPlot('db_age','age',32,39,49,18,74.5,[75,75,75,76,76,76,76,76,77,77,77,77,77,78,78,78,78,78,78,79,79,79,80,80,80,80,80,80,81,81,81,82,82,82,82,82,83,83,84,84,84,85,86,86,88,88,90,90,93,93],41.23);
+makeBoxPlot('db_balance','balance',122,550,1708,-2257,4087,[4112,4147,4182,4254,4321,4406,4418,4657,4718,4790,5024,5112,5313,5447,5806,6481,6714,7050,7832,8417,8556,8918,10086,10378,11115,17361,17924,18111,20585,20718],1528.54);
+makeBoxPlot('db_duration','duration',138,255,496,2,1033,[1039,1051,1080,1083,1109,1123,1135,1148,1156,1183,1217,1272,1314,1336,1392,1416,1504,1567,1622,1689,1792,1842,1970,2516,3094],371.99);
+makeBoxPlot('db_campaign','campaign',1,2,3,1,6,[7,7,8,8,9,9,10,10,11,12,13,14,15,17,18,21,23,26,30],2.51);
+makeBoxPlot('db_pdays','pdays',98,182,286,1,568,[579,586,595,616,648,683,701,728,761,771,776,782,784,792,804,826,828,842,854],204.82);
+makeBoxPlot('db_previous','previous',0,0,1,0,2.5,[3,3,3,4,4,4,5,5,6,6,7,8,9,10,11,13,17],0.83);
+makeBoxPlot('db_day','day',8,15,22,1,31,[],15.66);
+
+// ════════════════════════════════════════
+// CATEGORICAL BAR CHARTS
+// ════════════════════════════════════════
+function makeCatBar(id, labels, values, color) {
+  const c = initChart(id);
+  const sorted = labels.map((l,i)=>({l,v:values[i]})).sort((a,b)=>a.v-b.v);
+  c.setOption({
+    grid:{top:8,right:60,bottom:8,left:90},
+    tooltip:{trigger:'axis',formatter:p=>`${p[0].name}: ${p[0].value.toLocaleString()}`},
+    xAxis:{type:'value',axisLabel:{fontSize:9,color:'#94a3b8'},splitLine:{lineStyle:{color:'#f0f4f8'}}},
+    yAxis:{type:'category',data:sorted.map(d=>d.l),axisLabel:{fontSize:10,color:'#57606a'}},
+    series:[{type:'bar',data:sorted.map(d=>d.v),
+      label:{show:true,position:'right',fontSize:9,color:'#57606a',formatter:p=>p.value.toLocaleString()},
+      itemStyle:{color:color,borderRadius:[0,3,3,0]},barMaxWidth:18}]
+  });
+}
+
+makeCatBar('dc_job',
+  ['management','blue-collar','technician','admin.','services','retired','self-employed','student','unemployed','entrepreneur','housemaid','unknown'],
+  [2566,1944,1823,1334,923,778,405,360,357,328,274,70], CAT_COLOR);
+
+makeCatBar('dc_education',['secondary','tertiary','primary','unknown'],[5476,3689,1500,497], CAT_COLOR);
+makeCatBar('dc_marital',['married','single','divorced'],[6351,3518,1293], CAT_COLOR);
+makeCatBar('dc_contact',['cellular','unknown','telephone'],[8042,2346,774], CAT_COLOR);
+
+makeCatBar('dc_month',
+  ['may','aug','jul','jun','nov','apr','feb','oct','jan','sep','mar','dec'],
+  [2824,1519,1514,1222,943,923,776,392,344,319,276,110], CAT_COLOR);
+
+makeCatBar('dc_poutcome',['unknown','failure','success','other'],[8326,1228,1071,537], CAT_COLOR);
+makeCatBar('dc_housing',['no','yes'],[5881,5281], CAT_COLOR);
+makeCatBar('dc_deposit',['no','yes'],[5873,5289], '#d97706');
+
+// ════════════════════════════════════════
+// CORRELATION HEATMAP
+// ════════════════════════════════════════
+(function(){
+  const cols = ['age','balance','duration','campaign','pdays','previous','day'];
+  const matrix = [
+    [1.000, 0.112, 0.000,-0.005, 0.003, 0.020,-0.001],
+    [0.112, 1.000, 0.022,-0.014, 0.017, 0.031, 0.010],
+    [0.000, 0.022, 1.000,-0.042,-0.027,-0.027,-0.019],
+    [-0.005,-0.014,-0.042, 1.000,-0.103,-0.050, 0.137],
+    [0.003, 0.017,-0.027,-0.103, 1.000, 0.507,-0.077],
+    [0.020, 0.031,-0.027,-0.050, 0.507, 1.000,-0.059],
+    [-0.001, 0.010,-0.019, 0.137,-0.077,-0.059, 1.000]
+  ];
+  const data = [];
+  matrix.forEach((row,i) => row.forEach((v,j) => data.push([j,i,v])));
+
+  const c = initChart('corrHeatmap');
+  c.setOption({
+    grid:{top:30,right:40,bottom:50,left:70},
+    tooltip:{formatter:p=>`${cols[p.value[1]]} ↔ ${cols[p.value[0]]}<br/>r = ${p.value[2].toFixed(3)}`},
+    xAxis:{type:'category',data:cols,axisLabel:{rotate:30,fontSize:11,color:'#57606a'},splitArea:{show:true}},
+    yAxis:{type:'category',data:[...cols].reverse(),axisLabel:{fontSize:11,color:'#57606a'},splitArea:{show:true}},
+    visualMap:{min:-1,max:1,calculable:true,orient:'horizontal',left:'center',bottom:0,
+               inRange:{color:['#dc2626','#fff','#2563eb']},textStyle:{fontSize:10,color:'#57606a'},
+               text:['Strong Positive','Strong Negative']},
+    series:[{type:'heatmap',data:data,
+      label:{show:true,formatter:p=>p.value[2].toFixed(2),fontSize:10},
+      itemStyle:{borderColor:'#fff',borderWidth:2}}]
+  });
+})();
+
+// ════════════════════════════════════════
+// CRAMÉR'S V BAR CHART
+// ════════════════════════════════════════
+(function(){
+  const cats = ['job','marital','education','default','housing','loan','contact','month','poutcome'];
+  const vals = [0.184,0.099,0.105,0.041,0.204,0.111,0.257,0.306,0.300];
+  const sorted = cats.map((c,i)=>({c,v:vals[i]})).sort((a,b)=>a.v-b.v);
+  const c = initChart('cramersChart');
+  c.setOption({
+    grid:{top:8,right:80,bottom:8,left:90},
+    tooltip:{formatter:p=>`${p.name}<br/>Cramér's V = ${p.value.toFixed(3)}`},
+    xAxis:{type:'value',max:0.35,axisLabel:{fontSize:9,color:'#94a3b8'},splitLine:{lineStyle:{color:'#f0f4f8'}}},
+    yAxis:{type:'category',data:sorted.map(d=>d.c),axisLabel:{fontSize:11,color:'#57606a'}},
+    series:[{type:'bar',data:sorted.map(d=>({value:d.v, itemStyle:{color:d.v>=0.25?'#2563eb':d.v>=0.15?'#7c3aed':'#94a3b8',borderRadius:[0,4,4,0]}})),
+      label:{show:true,position:'right',fontSize:10,formatter:p=>p.value.toFixed(3)},
+      barMaxWidth:20}]
+  });
+})();
+
+// ════════════════════════════════════════
+// DEPOSIT RATE BY FEATURE CHARTS
+// ════════════════════════════════════════
+function makeDepositRateBar(id, labels, rates, orient) {
+  orient = orient || 'horizontal';
+  const c = initChart(id);
+  const sorted = labels.map((l,i)=>({l,v:rates[i]})).sort((a,b)=>a.v-b.v);
+  if(orient === 'horizontal') {
+    c.setOption({
+      grid:{top:8,right:70,bottom:8,left:90},
+      tooltip:{formatter:p=>`${p.name}: ${p.value}%`},
+      xAxis:{type:'value',max:100,axisLabel:{fontSize:9,color:'#94a3b8',formatter:v=>v+'%'},splitLine:{lineStyle:{color:'#f0f4f8'}}},
+      yAxis:{type:'category',data:sorted.map(d=>d.l),axisLabel:{fontSize:10,color:'#57606a'}},
+      series:[{type:'bar',data:sorted.map(d=>({value:d.v,
+        itemStyle:{color:d.v>=70?'#15803d':d.v>=50?'#2563eb':'#f97316',borderRadius:[0,4,4,0]}})),
+        label:{show:true,position:'right',fontSize:9,formatter:p=>p.value+'%'},
+        barMaxWidth:18}]
+    });
+  }
+}
+
+makeDepositRateBar('cf_month',
+  ['jan','feb','mar','apr','may','jun','jul','aug','sep','oct','nov','dec'],
+  [41.3,56.8,89.9,62.5,32.8,44.7,41.4,45.3,84.3,82.4,42.7,90.9]);
+
+makeDepositRateBar('cf_poutcome',
+  ['unknown','failure','other','success'],
+  [40.7,50.3,57.2,91.3]);
+
+makeDepositRateBar('cf_contact',
+  ['cellular','telephone','unknown'],
+  [54.3,50.4,22.6]);
+
+makeDepositRateBar('cf_housing',
+  ['yes','no'],
+  [36.6,57.0]);
+
+makeDepositRateBar('cf_job',
+  ['management','blue-collar','technician','admin.','services','retired','self-employed','student','unemployed','entrepreneur','housemaid','unknown'],
+  [50.7,36.4,46.1,47.3,40.0,66.3,46.2,74.7,56.6,37.5,39.8,48.6]);
+
+makeDepositRateBar('cf_loan',
+  ['yes','no'],
+  [33.2,49.5]);
+// ════════════════════════════════════════
+// LEFT NAV — active state + scroll spy
+// ════════════════════════════════════════
+function setActive(el) {
+  document.querySelectorAll('.ln-item').forEach(i => i.classList.remove('active'));
+  el.classList.add('active');
+}
+
+(function() {
+  const sections = ['sec0','sec1','sec2','sec3','sec4','sec5'];
+  const navItems = document.querySelectorAll('.ln-item');
+
+  const observer = new IntersectionObserver(entries => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        const id = entry.target.id;
+        navItems.forEach(item => {
+          item.classList.toggle('active', item.getAttribute('href') === '#' + id);
+        });
+      }
+    });
+  }, { rootMargin: '-20% 0px -70% 0px', threshold: 0 });
+
+  sections.forEach(id => {
+    const el = document.getElementById(id);
+    if (el) observer.observe(el);
+  });
+})();
+// ════════════════════════════════════════
+// KPI CHARTS
+// ════════════════════════════════════════
+
+// 1. Target split donut
+(function(){
+  const c = initChart('kpi_donut');
+  c.setOption({
+    tooltip: { trigger: 'item', formatter: p => `${p.name}: ${p.value.toLocaleString()} (${p.percent}%)` },
+    legend: { bottom: 8, left: 'center', textStyle: { fontSize: 11, color: '#57606a' } },
+    series: [{
+      type: 'pie', radius: ['42%', '68%'], center: ['50%', '46%'],
+      avoidLabelOverlap: false,
+      label: { show: true, position: 'outside', fontSize: 11,
+               formatter: p => `${p.name}\n${p.percent}%` },
+      labelLine: { length: 10, length2: 8 },
+      data: [
+        { value: 5289, name: 'Subscribed (yes)',    itemStyle: { color: '#22c55e' } },
+        { value: 5873, name: 'Not subscribed (no)', itemStyle: { color: '#f97316' } }
+      ]
+    }]
+  });
+})();
+
+// 2. Conversion rate by number of contacts
+(function(){
+  const c = initChart('kpi_contacts');
+  const labels = ['1','2','3','4','5','6+'];
+  const rates  = [55.2, 49.1, 42.8, 36.9, 32.4, 23.7];
+  c.setOption({
+    grid: { top: 24, right: 20, bottom: 36, left: 44 },
+    tooltip: { trigger: 'axis', formatter: p => `${p[0].name} contact(s): ${p[0].value}% conversion` },
+    xAxis: { type: 'category', data: labels,
+             axisLabel: { fontSize: 10, color: '#57606a' },
+             axisLine: { lineStyle: { color: '#e5e7eb' } },
+             name: 'Contacts', nameLocation: 'middle', nameGap: 24, nameTextStyle: { fontSize: 10, color: '#94a3b8' } },
+    yAxis: { type: 'value', min: 0, max: 70,
+             axisLabel: { fontSize: 9, color: '#94a3b8', formatter: v => v + '%' },
+             splitLine: { lineStyle: { color: '#f0f4f8' } } },
+    series: [{
+      type: 'bar', data: rates.map((v,i) => ({
+        value: v,
+        itemStyle: { color: i === 0 ? '#22c55e' : i <= 2 ? '#3b82d4' : '#f97316', borderRadius: [4,4,0,0] }
+      })),
+      label: { show: true, position: 'top', fontSize: 9, color: '#57606a', formatter: p => p.value + '%' },
+      barMaxWidth: 36
+    }]
+  });
+})();
+
+// 3. Avg call duration: subscribers vs non-subscribers
+(function(){
+  const c = initChart('kpi_duration');
+  c.setOption({
+    grid: { top: 16, right: 20, bottom: 28, left: 60 },
+    tooltip: { trigger: 'axis', formatter: p => `${p[0].name}: ${p[0].value}s avg` },
+    xAxis: { type: 'category', data: ['Non-subscribers', 'Subscribers'],
+             axisLabel: { fontSize: 11, color: '#57606a' },
+             axisLine: { lineStyle: { color: '#e5e7eb' } } },
+    yAxis: { type: 'value', axisLabel: { fontSize: 9, color: '#94a3b8', formatter: v => v + 's' },
+             splitLine: { lineStyle: { color: '#f0f4f8' } } },
+    series: [{
+      type: 'bar',
+      data: [
+        { value: 220, itemStyle: { color: '#f97316', borderRadius: [4,4,0,0] } },
+        { value: 537, itemStyle: { color: '#22c55e', borderRadius: [4,4,0,0] } }
+      ],
+      label: { show: true, position: 'top', fontSize: 10, color: '#57606a', formatter: p => p.value + 's' },
+      barWidth: '40%'
+    }]
+  });
+})();
+
+// 4. Monthly conversion rate
+(function(){
+  const c = initChart('kpi_monthly');
+  const months = ['jan','feb','mar','apr','may','jun','jul','aug','sep','oct','nov','dec'];
+  const rates  = [41.3, 56.8, 89.9, 62.5, 32.8, 44.7, 41.4, 45.3, 84.3, 82.4, 42.7, 90.9];
+  c.setOption({
+    grid: { top: 16, right: 16, bottom: 32, left: 44 },
+    tooltip: { trigger: 'axis', formatter: p => `${p[0].name}: ${p[0].value}%` },
+    xAxis: { type: 'category', data: months,
+             axisLabel: { fontSize: 9, color: '#57606a', rotate: 30 },
+             axisLine: { lineStyle: { color: '#e5e7eb' } } },
+    yAxis: { type: 'value', min: 0, max: 100,
+             axisLabel: { fontSize: 9, color: '#94a3b8', formatter: v => v + '%' },
+             splitLine: { lineStyle: { color: '#f0f4f8' } } },
+    series: [{
+      type: 'bar',
+      data: rates.map(v => ({
+        value: v,
+        itemStyle: { color: v >= 80 ? '#15803d' : v >= 55 ? '#2563eb' : '#f97316', borderRadius: [3,3,0,0] }
+      })),
+      barMaxWidth: 24,
+      label: { show: false }
+    }]
+  });
+})();
+
+// ════════════════════════════════════════
+// AI ASSIST — GROQ API INTEGRATION
+// ════════════════════════════════════════
+(function(){
+
+  // ── System prompt: full dataset context ──────────────────
+  const SYSTEM = `You are an expert data analyst assistant for a Bank Marketing Campaign dataset analysis report.
+
+DATASET CONTEXT:
+- Source: Portuguese bank direct telephone marketing campaign
+- File: bank.csv | 11,162 rows | 17 columns
+- Target variable: "deposit" (yes/no) — did client subscribe to a term deposit?
+
+COLUMNS:
+- age (NUM): client age 18–95, mean 41.2, median 39
+- job (CAT): 12 categories — management (2566), blue-collar (1944), technician (1823), admin. (1334), services (923), retired (778), self-employed (405), student (360), unemployed (357), entrepreneur (328), housemaid (274), unknown (70)
+- marital (CAT): married (6351), single (3518), divorced (1293)
+- education (CAT): secondary (5476), tertiary (3689), primary (1500), unknown (497)
+- default (CAT): credit default — no (98.5%), yes (1.5%)
+- balance (NUM): avg yearly balance in euros, mean €1,529, median €550, range −€6,847 to €81,204
+- housing (CAT): housing loan — yes (56.7%), no (43.3%)
+- loan (CAT): personal loan — yes (16%), no (84%)
+- contact (CAT): cellular (8042), unknown (2346), telephone (774)
+- day (NUM): day of month of last contact, 1–31, roughly uniform
+- month (CAT): may has most contacts (2824); dec, mar, sep, oct have best conversion rates
+- duration (NUM): last call duration in seconds, mean 372s, median 255s, max 3881s
+- campaign (NUM): contacts this campaign, mean 2.51, median 2, max 63
+- pdays (NUM): days since last prior contact; −1 = never contacted before (74.6% of rows)
+- previous (NUM): prior campaign contacts, 88.7% have zero
+- poutcome (CAT): prior campaign outcome — unknown (74.6%), failure, other, success
+- deposit (TARGET): yes = 5289 (47.4%), no = 5873 (52.6%)
+
+DATA QUALITY:
+- Zero missing values, zero duplicates
+- All dtypes correct
+- Outliers in balance/duration/campaign retained (real customer variation)
+- "unknown" values are valid encoded categories
+- pdays = −1 is documented sentinel meaning "never contacted"
+- 688 negative balances (overdrawn, financially valid)
+
+KEY KPIs:
+- Overall subscription rate: 47.4%
+- Avg call duration: 372s overall; subscribers avg 537s vs non-subscribers 220s
+- Avg contacts per client: 2.51
+- Prior campaign success conversion: 91.3%
+- Cellular channel conversion: 54.3% vs unknown 22.6%
+- Student job conversion: 74.7% (highest); retired: 66.3%; blue-collar: 36.4% (lowest)
+- Best months: Dec 90.9%, Mar 89.9%, Sep 84.3%, Oct 82.4%
+- Worst months: May 32.8%, Jul 41.4%, Jan 41.3%
+- 1st contact conversion: ~55%, drops to ~24% by 6+ contacts
+
+KEY CORRELATIONS:
+- duration ↔ deposit: r = +0.467 (strongest numerical predictor — longer calls = more likely to subscribe)
+- campaign ↔ deposit: r = −0.128 (more contacts → lower chance)
+- previous ↔ deposit: r = +0.102 (prior engagement helps)
+- balance ↔ deposit: r = +0.058 (slight positive)
+- poutcome → deposit: Cramér's V = 0.300 (prior success is powerful predictor)
+- month → deposit: Cramér's V = 0.306 (strongest categorical predictor)
+- contact → deposit: Cramér's V = 0.257
+- housing → deposit: V = 0.204 (no housing loan → more likely to subscribe)
+- job → deposit: V = 0.184
+
+ACTIONABLE INSIGHTS:
+1. Call duration is the clearest real-time conversion signal
+2. Re-target prior campaign successes first (91.3% conversion)
+3. Focus campaigns on Dec, Mar, Sep, Oct months
+4. Cap contacts at 3 — diminishing returns beyond that
+5. Use cellular channel whenever possible
+6. Prioritise students and retirees as high-value segments
+
+Always give precise, data-grounded answers. Use specific numbers from the dataset. Be concise but thorough. Format lists with bullet points when helpful.`;
+
+  // ── State ────────────────────────────────────────────────
+  let conversationHistory = []; // {role, content}
+
+  // ── DOM refs ─────────────────────────────────────────────
+  const keyInput   = document.getElementById('aiKeyInput');
+  const keyStatus  = document.getElementById('aiKeyStatus');
+  const clearBtn   = document.getElementById('aiClearBtn');
+  const msgBox     = document.getElementById('aiMessages');
+  const chatInput  = document.getElementById('aiInput');
+  const sendBtn    = document.getElementById('aiSendBtn');
+
+  // ── Restore saved key on load ────────────────────────────
+  const saved = sessionStorage.getItem('groq_api_key');
+  if (saved) {
+    keyInput.value = saved;
+    updateKeyStatus(true);
+  }
+
+  function updateKeyStatus(isSet) {
+    if (isSet) {
+      keyStatus.textContent = '✔ Key saved';
+      keyStatus.className = 'ai-key-status set';
+      clearBtn.style.display = 'inline-block';
+    } else {
+      keyStatus.textContent = '⚠ No key set';
+      keyStatus.className = 'ai-key-status unset';
+      clearBtn.style.display = 'none';
+    }
+  }
+
+  window.aiSaveKey = function() {
+    const val = keyInput.value.trim();
+    if (!val) { alert('Please paste your Groq API key (starts with gsk_)'); return; }
+    if (!val.startsWith('gsk_')) { alert('Groq API keys start with "gsk_". Please check your key.'); return; }
+    sessionStorage.setItem('groq_api_key', val);
+    updateKeyStatus(true);
+  };
+
+  window.aiClearKey = function() {
+    sessionStorage.removeItem('groq_api_key');
+    keyInput.value = '';
+    updateKeyStatus(false);
+  };
+
+  window.aiSuggest = function(btn) {
+    chatInput.value = btn.textContent;
+    chatInput.style.height = 'auto';
+    chatInput.style.height = Math.min(chatInput.scrollHeight, 100) + 'px';
+    chatInput.focus();
+  };
+
+  // ── Render a message bubble ───────────────────────────────
+  function appendMessage(role, html) {
+    const wrap = document.createElement('div');
+    wrap.className = 'ai-msg ' + role;
+    const av = document.createElement('div');
+    av.className = 'ai-avatar ' + role;
+    av.textContent = role === 'bot' ? 'AI' : 'You';
+    const bubble = document.createElement('div');
+    bubble.className = 'ai-bubble';
+    bubble.innerHTML = html;
+    wrap.appendChild(av);
+    wrap.appendChild(bubble);
+    msgBox.appendChild(wrap);
+    msgBox.scrollTop = msgBox.scrollHeight;
+    return bubble;
+  }
+
+  // ── Typing indicator ─────────────────────────────────────
+  function showTyping() {
+    const wrap = document.createElement('div');
+    wrap.className = 'ai-msg bot';
+    wrap.id = 'aiTypingRow';
+    wrap.innerHTML = '<div class="ai-avatar bot">AI</div><div class="ai-bubble"><div class="ai-typing"><span></span><span></span><span></span></div></div>';
+    msgBox.appendChild(wrap);
+    msgBox.scrollTop = msgBox.scrollHeight;
+  }
+  function removeTyping() {
+    const el = document.getElementById('aiTypingRow');
+    if (el) el.remove();
+  }
+
+  // ── Minimal markdown → html ───────────────────────────────
+  function md(text) {
+    return text
+      .replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')
+      .replace(/\*\*(.+?)\*\*/g,'<strong>$1</strong>')
+      .replace(/`([^`]+)`/g,'<code>$1</code>')
+      .replace(/^#{1,3} (.+)$/gm,'<strong>$1</strong>')
+      .replace(/^[-•*] (.+)$/gm,'<span style="display:block;padding-left:8px">• $1</span>')
+      .replace(/\n\n/g,'</p><p>')
+      .replace(/\n/g,'<br>')
+      .replace(/^(.+)$/,'<p>$1</p>');
+  }
+
+  // ── Send message ─────────────────────────────────────────
+  window.aiSend = async function() {
+    const key = sessionStorage.getItem('groq_api_key');
+    if (!key) {
+      appendMessage('bot', '<p style="color:#b91c1c;">⚠ Please save your Groq API key first.</p>');
+      return;
+    }
+    const text = chatInput.value.trim();
+    if (!text || sendBtn.disabled) return;
+
+    // Show user message
+    appendMessage('user', '<p>' + text.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;') + '</p>');
+    chatInput.value = '';
+    chatInput.style.height = 'auto';
+    conversationHistory.push({ role: 'user', content: text });
+
+    sendBtn.disabled = true;
+    showTyping();
+
+    const messages = [
+      { role: 'system', content: SYSTEM },
+      ...conversationHistory
+    ];
+
+    try {
+      const res = await fetch('https://api.groq.com/openai/v1/chat/completions', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': 'Bearer ' + key
+        },
+        body: JSON.stringify({
+          model: 'llama-3.3-70b-versatile',
+          messages: messages,
+          max_tokens: 1024,
+          temperature: 0.4,
+          stream: true
+        })
+      });
+
+      if (!res.ok) {
+        const err = await res.json().catch(() => ({}));
+        removeTyping();
+        const msg = (err.error && err.error.message) || ('HTTP ' + res.status);
+        appendMessage('bot', '<p style="color:#b91c1c;">❌ Groq API error: ' + msg + '</p>');
+        sendBtn.disabled = false;
+        return;
+      }
+
+      removeTyping();
+      const bubble = appendMessage('bot', '<p></p>');
+      const p = bubble.querySelector('p');
+      let full = '';
+
+      const reader = res.body.getReader();
+      const decoder = new TextDecoder();
+
+      while (true) {
+        const { done, value } = await reader.read();
+        if (done) break;
+        const chunk = decoder.decode(value, { stream: true });
+        const lines = chunk.split('\n');
+        for (const line of lines) {
+          if (!line.startsWith('data: ')) continue;
+          const data = line.slice(6).trim();
+          if (data === '[DONE]') break;
+          try {
+            const parsed = JSON.parse(data);
+            const delta = parsed.choices?.[0]?.delta?.content || '';
+            if (delta) {
+              full += delta;
+              bubble.innerHTML = md(full);
+              msgBox.scrollTop = msgBox.scrollHeight;
+            }
+          } catch(_) {}
+        }
+      }
+
+      conversationHistory.push({ role: 'assistant', content: full });
+
+    } catch (e) {
+      removeTyping();
+      appendMessage('bot', '<p style="color:#b91c1c;">❌ Network error: ' + e.message + '</p>');
+    }
+
+    sendBtn.disabled = false;
+    chatInput.focus();
+  };
+
+})();
+</script>
+</body>
+</html>
